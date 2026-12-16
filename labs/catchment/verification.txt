@@ -1,0 +1,17 @@
+✔ absolute step clock; identical seeds, unequal call schedules, no observational effects (31.445019ms)
+✔ excavation changes density and collision immediately, with no hidden solids (0.899081ms)
+✔ adaptive split and collapse preserve nonuniform edits and subsequent flow (9.61883ms)
+✔ same seeded checkpoint, only intervention is a mass transfer over the divide (2.675389ms)
+✔ control morphology differs on wet vs dry side across seed sweep, not just total size (136.186501ms)
+✔ integrated mineral, air, water, tissue, bound qi and energy ledgers close each hour (11.650139ms)
+✔ a detached tip remains as litter, changes subsequent growth and returns humus and qi (2.781285ms)
+✔ save/resume preserves history, changes, phenotypes and bounded telemetry over 12288 h (88.062043ms)
+✔ reject overflow/corrupt saves, invalid actions and excess simulation work without mutation (91.327438ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 529.624702

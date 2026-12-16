@@ -1,0 +1,10 @@
+{
+  "name": "volumetric-micro-matter",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/controls.mjs && node tests/connectivity.mjs && node tests/form.mjs && node tests/water.mjs && node tests/riparian.mjs && node tests/lam-nang.mjs && node tests/headwater.mjs && node tests/course.mjs && node tests/landscape.mjs && node tests/habitat-navigation.mjs && node tests/original-suoi.mjs && node tests/yen-tuc.mjs && node tests/close-sprig.mjs && node tests/close-crown.mjs",
+    "test:form": "node tests/form.mjs"
+  }
+}

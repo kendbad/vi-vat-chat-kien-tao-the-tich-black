@@ -1,0 +1,158 @@
+// Logical browser-free wiring tests; no CSS layout, touch or iPhone claim.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {habitatPreferences} from '../dist/habitat-state.js';
+import {waterView,PRESET_NAMES} from '../dist/suoi-ngan-v2-water.js';
+import {yenView,YEN_PRESETS} from '../dist/yen-tuc.js';
+
+const dist=new URL('../dist/',import.meta.url);
+let app=readFileSync(new URL('app.js',dist),'utf8')
+ .replace(/import {renderer}[^\n]+\n/,'')
+ .replace(/import {Camera}[^\n]+\n/,'')
+ .replace(/from '(\.\/[^']+)'/g,(_m,p)=>"from '"+new URL(p,dist).href+"'")
+ .replace("new URL('./grow.js',import.meta.url)","new URL('test://grow')")
+ .replaceAll('new Camera','new globalThis.MockCamera')
+ .replace('gpu=renderer(canvas)','gpu=globalThis.mockRenderer(canvas)')
+ .replace('gpu=renderer(canvas);','gpu=globalThis.mockRenderer(canvas);');
+const initial=readFileSync(new URL('index.html',dist),'utf8');
+assert.ok(initial.includes('id="habitatViews"'));
+assert.doesNotMatch(initial, /terrainField|terrainSeed|Khe Vòng|Bãi Tích/);
+const css=readFileSync(new URL('style.css',dist),'utf8');
+assert.match(css,/#habitatViews button\{[^}]+min-height:44px/);
+assert.match(css,/#habitatViews\[hidden\]\{display:none\}/);
+
+class Element {
+ constructor(){this.children=[];this.dataset={};this.hidden=false;this.attrs={};this.value='0'};
+ setAttribute(key,value){this.attrs[key]=String(value)}
+ append(el){this.children.push(el)}
+ get lastElementChild(){return this.children.at(-1)}
+ addEventListener(){}
+ scrollIntoView(){}
+}
+function storage(){
+ const map=new Map();
+ return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)};
+}
+const prefs=habitatPreferences(storage(),[417,862]);
+assert.equal(prefs.last(),6);
+assert.deepEqual(prefs.load(7),{seed:2609,stage:1,preset:0,layout:417});
+prefs.remember(6,{seed:52,stage:.45,preset:0,layout:417});
+prefs.remember(7,{seed:83,stage:.65,preset:3,layout:862});
+assert.deepEqual(prefs.load(6),{seed:52,stage:.45,preset:0,layout:417});
+assert.deepEqual(prefs.load(7),{seed:83,stage:.65,preset:3,layout:862});
+assert.equal(prefs.last(),7);
+
+let count=0;
+async function fixture(width,height,search,session){
+ const e=new Map(),requested=[],poses=[],draws=[];let queuedFrame;
+ const element=id=>{if(!e.has(id))e.set(id,new Element());return e.get(id)};
+ for(const [,id] of initial.matchAll(/id="([^"]+)"/g))element(id);
+ element('loading').append(new Element());
+ let currentClass=false;
+ Object.assign(globalThis,{document:{getElementById:element,createElement:()=>new Element(),addEventListener(){},body:{classList:{toggle(k,v){if(k==='habitat-active')currentClass=v}}}},
+    window:{addEventListener(){},sessionStorage:session},location:{search},devicePixelRatio:1,
+    innerWidth:width,innerHeight:height,matchMedia:()=>({matches:width<500}),requestAnimationFrame:fn=>{queuedFrame=fn},
+    MockCamera:class {
+      constructor(){this.fly=false;this.pitch=.56}
+      advance(){}
+      home(){}
+      pose(eye,at){poses.push({eye:[...eye],at:[...at]})}
+    },
+    mockRenderer:()=>({upload(){},frame(args){draws.push(args)},samples:0}),Worker:class {
+       postMessage(req){requested.push(req);queueMicrotask(()=>{
+         this.onmessage({data:{key:req.key,data:new Float32Array(12),indices:new Uint32Array(3),lines:new Float32Array(0),
+            lo:[-5,-2,-6],hi:[6,4,6],info:{seed:req.seed,stage:req.age}}});
+       })}
+       terminate(){}
+    }
+ });
+ await import('data:text/javascript;base64,'+Buffer.from(app+'\n// case '+(++count)).toString('base64'));
+ const flush=()=>new Promise(resolve=>setImmediate(resolve));
+ await flush();
+ return {e:element,requested,poses,draws,render:t=>queuedFrame(t),flush,currentClass:()=>currentClass};
+}
+const shared=storage(),portrait=await fixture(430,932,'?mau=nuoc&dia-the=862&goc=lan',shared);
+let {e,requested,poses,flush,currentClass}=portrait;
+assert.equal(requested.at(-1).id,7);
+assert.equal(Object.hasOwn(requested.at(-1),'layout'),false);
+assert.equal(e('samples').children.length,7);
+assert.equal(e('samples').children[6].attrs['aria-controls'],'habitatViews');
+assert.equal(e('samples').children[6].attrs['aria-expanded'],'true');
+assert.deepEqual(e('habitatViews').children.map(x=>x.textContent),['Mạch Xuân','Suối Ngân','Yên Tức']);
+assert.equal(e('habitatViews').children[1].attrs['aria-pressed'],'true');
+assert.equal(e('habitatViews').hidden,false);assert.equal(currentClass(),true);
+assert.deepEqual(poses.at(-1),waterView(2609,1,2));
+assert.deepEqual(e('waterViews').children.map(x=>x.textContent),PRESET_NAMES);
+
+e('age').value='55';e('age').onchange();await flush();
+e('change').onclick();await flush();
+assert.equal(requested.at(-1).seed,2746);
+e('habitatViews').children[0].onclick();await flush();
+assert.equal(requested.at(-1).id,6);
+assert.equal(Object.hasOwn(requested.at(-1),'layout'),false);
+assert.equal(requested.at(-1).seed,2609);
+e('age').value='45';e('age').onchange();await flush();
+e('change').onclick();await flush();
+e('change').onclick();await flush();
+e('habitatViews').children[1].onclick();await flush();
+assert.equal(requested.at(-1).seed,2746);
+assert.equal(Object.hasOwn(requested.at(-1),'layout'),false);
+assert.equal(requested.at(-1).age,.55);
+assert.deepEqual(poses.at(-1),waterView(2746,.55,2));
+e('habitatViews').children[0].onclick();await flush();
+assert.equal(requested.at(-1).seed,2883);
+assert.equal(requested.at(-1).age,.45);
+e('samples').children[1].onclick();await flush();
+assert.equal(e('habitatViews').hidden,true);
+
+const desktop=await fixture(1280,800,'',shared);
+e=desktop.e;requested=desktop.requested;flush=desktop.flush;
+e('samples').children[6].onclick();await flush();
+assert.equal(requested.at(-1).id,6);
+assert.equal(requested.at(-1).seed,2883);
+assert.equal(requested.at(-1).age,.45);
+e('habitatViews').children[1].onclick();await flush();
+assert.equal(requested.at(-1).id,7);
+assert.equal(Object.hasOwn(requested.at(-1),'layout'),false);
+assert.equal(requested.at(-1).seed,2746);
+assert.equal(requested.at(-1).age,.55);
+e('restore').onclick();await flush();
+assert.equal(requested.at(-1).seed,2609);
+assert.equal(requested.at(-1).age,1);
+const oldFirst=await fixture(1280,800,'?mau=nuoc&dia-the=417&goc=thuong',storage());
+assert.equal(oldFirst.requested.at(-1).id,7);
+assert.equal(Object.hasOwn(oldFirst.requested.at(-1),'layout'),false);
+assert.deepEqual(oldFirst.poses.at(-1),waterView(2609,1,0));
+assert.deepEqual(oldFirst.e('waterViews').children.map(x=>x.textContent),PRESET_NAMES);
+console.log('Sinh cảnh wiring 430×932 and 1280×800: V2 four views; old 417/862 URLs ignore rejected layout; Mạch Xuân separate; original reset PASS (browser-free).');
+
+
+for(const [w,h] of [[320,780],[430,932],[1280,800]]){
+ const y=await fixture(w,h,'?mau=yen-tuc&goc=cuon&nguon=dong',storage());
+ assert.equal(y.requested.at(-1).id,8);
+ assert.deepEqual(y.poses.at(-1),yenView(2,w/h));
+ assert.deepEqual(y.e('yenViews').children.map(x=>x.textContent),YEN_PRESETS);
+ assert.equal(y.e('waterViews').hidden,true);
+ assert.equal(y.e('yenControls').hidden,false);
+ y.render(1);
+ assert.equal(y.draws.at(-1).yenOpen,false);
+ const n=y.poses.length,newMesh=y.requested.length;
+ y.e('yenSource').onclick();await y.flush();y.render(2);
+ assert.equal(y.draws.at(-1).yenOpen,true);
+ assert.equal(y.poses.length,n);assert.equal(y.requested.length,newMesh);
+ y.e('yenViews').children[3].onclick();await y.flush();
+ assert.deepEqual(y.poses.at(-1),yenView(3,w/h));
+ y.e('habitatViews').children[1].onclick();await y.flush();
+ assert.equal(y.requested.at(-1).id,7);assert.equal(y.e('yenViews').hidden,true);
+ y.e('habitatViews').children[2].onclick();await y.flush();
+ assert.equal(y.requested.at(-1).id,8);assert.deepEqual(y.poses.at(-1),yenView(3,w/h));
+}
+console.log('Yên Tức four views on small/phone/desktop, independent room state and source toggle without a new mesh or reset: PASS');
+
+const closeSearch=await fixture(430,932,'?la-gan=1&goc=canh',storage());
+assert.equal(closeSearch.requested.at(-1).id,0);
+assert.deepEqual(closeSearch.poses.at(-1),{eye:[-2.81776,6.05084,-1.37046],at:[-2.91238,5.75893,-1.80536]});
+const standardClose=await fixture(430,932,'?goc=canh',storage());
+assert.equal(standardClose.requested.at(-1).id,0);
+assert.equal(standardClose.poses.length,0);
+console.log('Private close-review link selects the same crown and its actual twig pose; ordinary entrance unchanged PASS.');

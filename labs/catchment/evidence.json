@@ -1,0 +1,609 @@
+{
+  "runtime": [
+    "v24.24.0",
+    "linux",
+    "x64"
+  ],
+  "seed": 1209,
+  "before": {
+    "tick": 24,
+    "west": {
+      "height": 1.765625,
+      "gate": 3.921875,
+      "flow": 5,
+      "depth": 0.0390625,
+      "moisture": 12,
+      "sediment": 16,
+      "biomass": 5,
+      "crystal": 4,
+      "qi": 3,
+      "generation": 1,
+      "wetNodes": 5,
+      "connections": [
+        0,
+        1,
+        2,
+        2,
+        4
+      ]
+    },
+    "east": {
+      "height": 1.640625,
+      "gate": 5.6171875,
+      "flow": 0,
+      "depth": 0,
+      "moisture": 2,
+      "sediment": 0,
+      "biomass": 1,
+      "crystal": 0,
+      "qi": 14,
+      "generation": 1,
+      "wetNodes": 0,
+      "connections": [
+        0
+      ]
+    },
+    "counters": {
+      "sunIn": 288,
+      "heatOut": 249,
+      "evaporation": 150,
+      "condensation": 119,
+      "rain": 112,
+      "erosion": 27,
+      "deposition": 25,
+      "crystal": 4,
+      "uptake": 6,
+      "decay": 0,
+      "senescence": 0,
+      "regrowth": 0
+    },
+    "totals": {
+      "mineral": 51996,
+      "water": 1408,
+      "organic": 1176,
+      "qi": 698,
+      "energy": 0
+    },
+    "drift": {
+      "mineral": 0,
+      "water": 0,
+      "organic": 0,
+      "qi": 0,
+      "energy": 0
+    },
+    "edits": [],
+    "snapshotBytes": 7272
+  },
+  "excavated": {
+    "tick": 24,
+    "west": {
+      "height": 1.765625,
+      "gate": 5.6171875,
+      "flow": 5,
+      "depth": 0.0390625,
+      "moisture": 12,
+      "sediment": 16,
+      "biomass": 5,
+      "crystal": 4,
+      "qi": 3,
+      "generation": 1,
+      "wetNodes": 5,
+      "connections": [
+        0,
+        1,
+        2,
+        2,
+        4
+      ]
+    },
+    "east": {
+      "height": 1.640625,
+      "gate": 3.921875,
+      "flow": 0,
+      "depth": 0,
+      "moisture": 2,
+      "sediment": 0,
+      "biomass": 1,
+      "crystal": 0,
+      "qi": 14,
+      "generation": 1,
+      "wetNodes": 0,
+      "connections": [
+        0
+      ]
+    },
+    "counters": {
+      "sunIn": 288,
+      "heatOut": 249,
+      "evaporation": 150,
+      "condensation": 119,
+      "rain": 112,
+      "erosion": 27,
+      "deposition": 25,
+      "crystal": 4,
+      "uptake": 6,
+      "decay": 0,
+      "senescence": 0,
+      "regrowth": 0
+    },
+    "totals": {
+      "mineral": 51996,
+      "water": 1408,
+      "organic": 1176,
+      "qi": 698,
+      "energy": 0
+    },
+    "drift": {
+      "mineral": 0,
+      "water": 0,
+      "organic": 0,
+      "qi": 0,
+      "energy": 0
+    },
+    "edits": [
+      {
+        "tick": 24,
+        "kind": "divert",
+        "from": "east",
+        "amount": 217
+      }
+    ],
+    "snapshotBytes": 7379
+  },
+  "untreated": {
+    "tick": 48,
+    "west": {
+      "height": 1.8984375,
+      "gate": 3.875,
+      "flow": 5,
+      "depth": 0.0390625,
+      "moisture": 12,
+      "sediment": 34,
+      "biomass": 7,
+      "crystal": 6,
+      "qi": 0,
+      "generation": 1,
+      "wetNodes": 7,
+      "connections": [
+        0,
+        1,
+        2,
+        2,
+        4,
+        5,
+        4
+      ]
+    },
+    "east": {
+      "height": 1.640625,
+      "gate": 5.6171875,
+      "flow": 0,
+      "depth": 0,
+      "moisture": 3,
+      "sediment": 0,
+      "biomass": 5,
+      "crystal": 0,
+      "qi": 10,
+      "generation": 1,
+      "wetNodes": 0,
+      "connections": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "counters": {
+      "sunIn": 576,
+      "heatOut": 530,
+      "evaporation": 303,
+      "condensation": 272,
+      "rain": 272,
+      "erosion": 57,
+      "deposition": 55,
+      "crystal": 6,
+      "uptake": 12,
+      "decay": 0,
+      "senescence": 0,
+      "regrowth": 0
+    },
+    "totals": {
+      "mineral": 51996,
+      "water": 1408,
+      "organic": 1176,
+      "qi": 698,
+      "energy": 0
+    },
+    "drift": {
+      "mineral": 0,
+      "water": 0,
+      "organic": 0,
+      "qi": 0,
+      "energy": 0
+    },
+    "edits": [],
+    "snapshotBytes": 8151
+  },
+  "treated": {
+    "tick": 48,
+    "west": {
+      "height": 1.7734375,
+      "gate": 5.6171875,
+      "flow": 0,
+      "depth": 0,
+      "moisture": 11,
+      "sediment": 18,
+      "biomass": 7,
+      "crystal": 6,
+      "qi": 0,
+      "generation": 1,
+      "wetNodes": 7,
+      "connections": [
+        0,
+        1,
+        2,
+        2,
+        4,
+        5,
+        4
+      ]
+    },
+    "east": {
+      "height": 1.7421875,
+      "gate": 3.8828125,
+      "flow": 5,
+      "depth": 0.0390625,
+      "moisture": 12,
+      "sediment": 16,
+      "biomass": 6,
+      "crystal": 6,
+      "qi": 6,
+      "generation": 1,
+      "wetNodes": 5,
+      "connections": [
+        0,
+        1,
+        2,
+        2,
+        4,
+        5
+      ]
+    },
+    "counters": {
+      "sunIn": 576,
+      "heatOut": 526,
+      "evaporation": 304,
+      "condensation": 273,
+      "rain": 272,
+      "erosion": 55,
+      "deposition": 54,
+      "crystal": 12,
+      "uptake": 13,
+      "decay": 0,
+      "senescence": 0,
+      "regrowth": 0
+    },
+    "totals": {
+      "mineral": 51996,
+      "water": 1408,
+      "organic": 1176,
+      "qi": 698,
+      "energy": 0
+    },
+    "drift": {
+      "mineral": 0,
+      "water": 0,
+      "organic": 0,
+      "qi": 0,
+      "energy": 0
+    },
+    "edits": [
+      {
+        "tick": 24,
+        "kind": "divert",
+        "from": "east",
+        "amount": 217
+      }
+    ],
+    "snapshotBytes": 8392
+  },
+  "pruned": {
+    "tick": 48,
+    "west": {
+      "height": 1.7734375,
+      "gate": 5.6171875,
+      "flow": 0,
+      "depth": 0,
+      "moisture": 11,
+      "sediment": 18,
+      "biomass": 7,
+      "crystal": 6,
+      "qi": 0,
+      "generation": 1,
+      "wetNodes": 7,
+      "connections": [
+        0,
+        1,
+        2,
+        2,
+        4,
+        5,
+        4
+      ]
+    },
+    "east": {
+      "height": 1.7421875,
+      "gate": 3.8828125,
+      "flow": 5,
+      "depth": 0.0390625,
+      "moisture": 12,
+      "sediment": 16,
+      "biomass": 5,
+      "crystal": 6,
+      "qi": 6,
+      "generation": 1,
+      "wetNodes": 4,
+      "connections": [
+        0,
+        1,
+        2,
+        2,
+        4
+      ]
+    },
+    "counters": {
+      "sunIn": 576,
+      "heatOut": 526,
+      "evaporation": 304,
+      "condensation": 273,
+      "rain": 272,
+      "erosion": 55,
+      "deposition": 54,
+      "crystal": 12,
+      "uptake": 13,
+      "decay": 0,
+      "senescence": 0,
+      "regrowth": 0
+    },
+    "totals": {
+      "mineral": 51996,
+      "water": 1408,
+      "organic": 1176,
+      "qi": 698,
+      "energy": 0
+    },
+    "drift": {
+      "mineral": 0,
+      "water": 0,
+      "organic": 0,
+      "qi": 0,
+      "energy": 0
+    },
+    "edits": [
+      {
+        "tick": 24,
+        "kind": "divert",
+        "from": "east",
+        "amount": 217
+      },
+      {
+        "tick": 48,
+        "kind": "prune",
+        "side": "east",
+        "id": 6
+      }
+    ],
+    "snapshotBytes": 8439
+  },
+  "recovered": {
+    "tick": 336,
+    "west": {
+      "height": 1.765625,
+      "gate": 5.6171875,
+      "flow": 0,
+      "depth": 0,
+      "moisture": 11,
+      "sediment": 18,
+      "biomass": 5,
+      "crystal": 8,
+      "qi": 1,
+      "generation": 5,
+      "wetNodes": 5,
+      "connections": [
+        0,
+        26,
+        27,
+        27,
+        29
+      ]
+    },
+    "east": {
+      "height": 2.1328125,
+      "gate": 3.3203125,
+      "flow": 5,
+      "depth": 0.0390625,
+      "moisture": 12,
+      "sediment": 67,
+      "biomass": 2,
+      "crystal": 8,
+      "qi": 3,
+      "generation": 5,
+      "wetNodes": 2,
+      "connections": [
+        0,
+        46
+      ]
+    },
+    "counters": {
+      "sunIn": 4032,
+      "heatOut": 3979,
+      "evaporation": 2152,
+      "condensation": 2120,
+      "rain": 2112,
+      "erosion": 297,
+      "deposition": 296,
+      "crystal": 16,
+      "uptake": 77,
+      "decay": 64,
+      "senescence": 8,
+      "regrowth": 8
+    },
+    "totals": {
+      "mineral": 51996,
+      "water": 1408,
+      "organic": 1176,
+      "qi": 698,
+      "energy": 0
+    },
+    "drift": {
+      "mineral": 0,
+      "water": 0,
+      "organic": 0,
+      "qi": 0,
+      "energy": 0
+    },
+    "edits": [
+      {
+        "tick": 24,
+        "kind": "divert",
+        "from": "east",
+        "amount": 217
+      },
+      {
+        "tick": 48,
+        "kind": "prune",
+        "side": "east",
+        "id": 6
+      }
+    ],
+    "snapshotBytes": 8800
+  },
+  "continued": {
+    "hours": 12288,
+    "sameSave": true,
+    "final": {
+      "tick": 12624,
+      "west": {
+        "height": 1.765625,
+        "gate": 5.6171875,
+        "flow": 0,
+        "depth": 0,
+        "moisture": 1,
+        "sediment": 18,
+        "biomass": 3,
+        "crystal": 8,
+        "qi": 3,
+        "generation": 160,
+        "wetNodes": 0,
+        "connections": [
+          0,
+          955,
+          956
+        ]
+      },
+      "east": {
+        "height": 2.1640625,
+        "gate": 3.2265625,
+        "flow": 5,
+        "depth": 0.0390625,
+        "moisture": 12,
+        "sediment": 78,
+        "biomass": 11,
+        "crystal": 8,
+        "qi": 0,
+        "generation": 162,
+        "wetNodes": 11,
+        "connections": [
+          0,
+          1773,
+          1774,
+          1775,
+          1776,
+          1775,
+          1778,
+          1779,
+          1777,
+          1781,
+          1782
+        ]
+      },
+      "counters": {
+        "sunIn": 151488,
+        "heatOut": 151434,
+        "evaporation": 67050,
+        "condensation": 67018,
+        "rain": 67008,
+        "erosion": 341,
+        "deposition": 341,
+        "crystal": 16,
+        "uptake": 2740,
+        "decay": 2726,
+        "senescence": 320,
+        "regrowth": 320
+      },
+      "totals": {
+        "mineral": 51996,
+        "water": 1408,
+        "organic": 1176,
+        "qi": 698,
+        "energy": 0
+      },
+      "drift": {
+        "mineral": 0,
+        "water": 0,
+        "organic": 0,
+        "qi": 0,
+        "energy": 0
+      },
+      "edits": [
+        {
+          "tick": 24,
+          "kind": "divert",
+          "from": "east",
+          "amount": 217
+        },
+        {
+          "tick": 48,
+          "kind": "prune",
+          "side": "east",
+          "id": 6
+        }
+      ],
+      "snapshotBytes": 9297
+    }
+  },
+  "costs": {
+    "unit": "microseconds per operation; desktop Node, 8 warm-up + 64 timed batches; NOT device FPS",
+    "genesis": {
+      "operationsPerBatch": 20,
+      "medianUs": 4.26324999999963,
+      "p95Us": 12.251500000000703
+    },
+    "step": {
+      "operationsPerBatch": 120,
+      "medianUs": 4.566366666666728,
+      "p95Us": 8.244025000000002
+    },
+    "collision": {
+      "operationsPerBatch": 1024,
+      "medianUs": 0.18743359375000823,
+      "p95Us": 0.6196982421874941
+    },
+    "splitMerge": {
+      "operationsPerBatch": 1024,
+      "medianUs": 0.40660351562499253,
+      "p95Us": 0.8077197265624614
+    },
+    "save": {
+      "operationsPerBatch": 16,
+      "medianUs": 116.08731249999948,
+      "p95Us": 208.34349999999802
+    },
+    "restore": {
+      "operationsPerBatch": 16,
+      "medianUs": 117.7378750000031,
+      "p95Us": 147.54043749999823
+    }
+  }
+}

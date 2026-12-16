@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Volumetric Micro-Matter · Hình thái</title>
+<meta name="theme-color" content="#102328">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="field" aria-label="Không gian hình thái 3D. Kéo để xoay, chụm hai ngón để tiến sát."></canvas>
+<header>
+ <div id="mark"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 28Q17 23 23 5Q28 20 44 23Q31 25 25 43Q18 31 4 28Z M10 27Q20 23 23 13Q27 22 37 24Q29 26 25 36Q19 29 10 27Z M17 26Q23 22 24 19Q26 22 31 25Q26 26 25 30Q22 27 17 26Z" /><path d="M3 16Q16 7 31 5M45 34Q35 42 17 44"/></svg><span><strong>Vi vật chất</strong><span>Các mẫu khảo sát</span></span></div>
+ <div class="tools">
+ <button id="fly" aria-pressed="false" title="Đổi giữa xoay mẫu và phi hành (F)"><svg viewBox="0 0 24 24"><path d="m3 18 9-15 9 15-9-4-9 4Z M12 4v10"/></svg><span>Phi hành</span></button>
+ <button id="home" aria-label="Đưa về góc ban đầu" title="Toàn cảnh (R)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="3.5"/></svg></button>
+ <button id="inspect" aria-label="Cấu trúc và thông số" title="Cấu trúc và thông số" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 4.5 9 5 9-5M3 17l9 5 9-5"/></svg></button></div>
+</header>
+<div id="loading" role="status"><i></i> <span>Đang sinh hình thái…</span></div>
+<div id="error" role="alert" hidden></div>
+<nav id="waterViews" aria-label="Góc khảo sát nước" hidden></nav>
+<nav id="yenViews" aria-label="Góc khảo sát Yên Tức" hidden></nav>
+<section id="info"><div id="family"></div><h1 id="name"></h1><div id="hint"></div></section>
+<div class="stick" id="move" hidden><i></i><span>Di chuyển</span></div>
+<div class="stick" id="look" hidden><i></i><span>Hướng nhìn</span></div>
+<footer>
+ <nav id="habitatViews" aria-label="Các cảnh trong Sinh cảnh" hidden></nav>
+ <nav id="samples" aria-label="Chọn nhóm mẫu, gồm Sinh cảnh"></nav>
+</footer>
+<aside hidden id="panel" aria-label="Kiểm tra hình thái">
+ <div class="row"><h2>Khảo sát mẫu</h2><button id="close" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+ <p id="desc"></p>
+ <label for="mode">Chế độ xem</label>
+ <select id="mode">
+ <option value="0">Vật liệu tự nhiên</option>
+ <option value="1">Khối mộc · tắt vật liệu, hậu kỳ</option>
+ <option value="2">Mật độ tương đối</option>
+ <option value="3">Mặt cắt ngang</option>
+ <option value="4">Mạng cấu trúc</option>
+ </select>
+ <div id="slice" hidden><label for="cut">Cao độ mặt cắt</label><input type="range" min="0" max="100" value="38" id="cut"></div>
+ <p id="legend" hidden></p>
+ <label for="age" id="ageLabel"></label><input type="range" id="age" min="20" max="100" step="5" value="100">
+ <div class="row"><button id="change">Đổi hạt giống</button><button id="restore">Mẫu gốc</button></div>
+ <div class="row" id="yenControls" hidden><button id="yenSource" type="button" aria-pressed="true">Ngắt nguồn</button></div>
+ <h3>Đo trực tiếp</h3>
+ <pre id="metrics"></pre>
+ <div class="row"><button id="measure">Đo lại</button><button id="save">Lưu log JSON</button></div>
+ <small id="revision"></small>
+</aside>
+<script src="./app.js" type="module"></script>
+</body></html>
