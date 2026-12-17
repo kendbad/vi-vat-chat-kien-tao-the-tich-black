@@ -25,7 +25,8 @@ const g=new Proxy({}, {get:(_,k)=>{
 }});
 globalThis.innerWidth=w;globalThis.innerHeight=h;globalThis.devicePixelRatio=1;
 globalThis.location={search:trial==='off'?'?la-gan=0':'?la-gan=1'};
-const R=suite==='entry'?null:renderer({width:w,height:h,getContext:()=>g},{inspectNear:true,nearTrial:trial!=='off'});
+const entrySuite=suite==='entry'||suite==='habitat-entry';
+const R=entrySuite?null:renderer({width:w,height:h,getContext:()=>g},{inspectNear:true,nearTrial:trial!=='off'});
 const focus=[-2.91238,5.75893,-1.80536],above=[-2.81776,6.05084,-1.37046],below=[-2.81102,5.31943,-2.23925],
  detail=[-3.38405,5.99421,-1.16779],F=.62,W=[];
 let time=0;
@@ -39,7 +40,7 @@ function frame(name,opts){
 }
 // Preserve the *original* V17 fixtures; deriving a camera from the current
 // leaf centroid would make a visibly biased comparison when the form changes.
-const tree=suite==='entry'?null:studioForm(0,2609,1),c={groups:reference.poses[2609]},G={id:reference.originalGroup},target=q=>q;
+const tree=entrySuite?null:studioForm(0,2609,1),c={groups:reference.poses[2609]},G={id:reference.originalGroup},target=q=>q;
 function pose(name,eye,at,mode=0,diagnosticNear=null,t=time){
  frame(name,{eye,dir:unit(sub(at,eye)),fov:F,mode,cut:4,time:t,diagnosticNear});
 }
@@ -54,6 +55,11 @@ if(suite==='entry'){
  globalThis.location.search=trial==='close'?'?la-gan=1&goc=canh':'';
  const {checkEntry}=await import('./crown-entry.mjs');
  await checkEntry(g,calls);
+}else if(suite==='habitat-entry'){
+ const baseline=trial==='base'||trial==='water-base',directWater=trial==='water'||trial==='water-base';
+ globalThis.location.search=directWater?'?mau=nuoc&goc=ghenh':baseline?'':'?mau='+trial+'&goc=cuon&nguon=dong';
+ const {checkHabitatEntry}=await import('./crown-entry.mjs');
+ await checkHabitatEntry(g,calls,ed,{baseline,directWater});
 }else if(suite==='retrace'||suite==='isolated'){
  // Twig 2893: follow one fixed blade front, edge-on and underside, then
  // retrace from the other side. Identical pose and clock on the way back.
@@ -112,11 +118,9 @@ if(suite==='entry'){
 }else if(suite==='heritage'){
  if(trial==='hot'){R.upload(tree);prep(above,focus,0,null,12);if(!R.closeLeafLedger.allLeaves)throw Error('No active crown context');}
  const {waterView,wetness}=await import(ed+'suoi-ngan-v2-water.js');
- const {yenView}=await import(ed+'yen-tuc.js');
- for(const id of [6,7,8]){
+ for(const id of [6,7]){
   const a=studioForm(id,2609,1),cam=home(a,id);
   if(id===7){const v=waterView(a.info.seed,a.info.stage,2);cam.pose(v.eye,v.at)}
-  if(id===8){const v=yenView(0,w/h);cam.pose(v.eye,v.at)}
   R.upload(a);frame('scene-'+id,{eye:cam.eye,dir:cam.dir,fov:cam.fov,mode:0,cut:1.08,time:1.91,wetEye:id===7?wetness(cam.eye,2609,1):0});
  }
 }else if(suite==='angles'){
@@ -166,7 +170,7 @@ if(suite==='entry'){
 fs.writeFileSync(resolve(out,'commands.json'),JSON.stringify({calls,w,h}));
 fs.writeFileSync(resolve(out,'ledger.json'),JSON.stringify(W,null,2));
 const L=W.filter(x=>x.ledger);
-if(suite==='entry')console.log(JSON.stringify({suite,trial,rendered:calls.filter(c=>c[0]==='snapshot').length}));
+if(entrySuite)console.log(JSON.stringify({suite,trial,rendered:calls.filter(c=>c[0]==='snapshot').length}));
 else
 console.log(JSON.stringify({suite,trial,frames:W.length,rendered:W.filter(x=>x.name).length,
   maxTris:Math.max(0,...L.map(x=>x.ledger.submittedTriangles??0)),allLeaves:L[0]?.ledger?.allLeaves}));

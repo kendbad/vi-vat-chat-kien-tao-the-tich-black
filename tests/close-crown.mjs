@@ -54,7 +54,7 @@ for(const id of [0,2893,11294,24783,33221]){
  }
 }
 assert.equal(snapshot(a),hash);assert.equal(snapshot(baked.vertices),digest);assert.equal(snapshot(baked.indices),ixDigest);
-for(const id of [6,7,8]){
+for(const id of [6,7]){
  observed.length=0;
  R.upload(studioForm(id,2609,1));assert.equal(R.closeLeafLedger,null);
  if(id===6){assert.ok(ops('deleteVertexArray').some(q=>q.args[0]===shadow[0].vao));assert.equal(ops('deleteBuffer').length,2)}

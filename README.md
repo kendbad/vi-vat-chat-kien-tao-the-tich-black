@@ -1,8 +1,8 @@
 # Vi vật chất · Kiến tạo thể tích (Black)
 
-Nguồn chính thức của bản **V18** cho mẫu 3D thời gian thực Volumetric Micro-Matter. Mã thử Hoàng Diệp: `b28dbf63bb962ad4e19d29a01d19775855cf9042`. Commit gói Sites: `484979fb49b73ecde3356e7e31fc35ca548c2771`.
+Nguồn chính thức của bản **V19** cho mẫu 3D thời gian thực Volumetric Micro-Matter. Bản này gỡ Yên Tức; giữ nguyên lá Hoàng Diệp V18, Mạch Xuân và Suối Ngân. Mã ứng dụng đã kiểm: `176dee6551373d1c1e170884ee5b2216b78435bd`. Commit gói Sites: `99677dd8c061953cd09ab21fd385afd32489f330`.
 
-[Site nghiệm thu công khai](https://volumetric-micro-matter.welcomingladybird8.chatgpt.site/) dùng một địa chỉ cố định. GitHub dùng để tiếp quản mã; cập nhật repo không phải lệnh xuất bản Site.
+[Site nghiệm thu công khai](https://volumetric-micro-matter.welcomingladybird8.chatgpt.site/) dùng một địa chỉ cố định. GitHub dùng để tiếp quản mã; cập nhật repo không phải lệnh xuất bản Site. Bản V18 có Yên Tức vẫn nằm trong lịch sử tại `04ba588`.
 
 ## Chạy từ checkout sạch
 
@@ -18,7 +18,7 @@ Mở `http://127.0.0.1:8000/`, chọn Cổ thụ rồi kéo hoặc phi hành đ�
 ## Tiếp quản và phát hành
 
 - `dist/studio-form.js` là tuyến hạng mục đang hoạt động; `dist/form.js` cùng các module hình thái sinh trạng thái và hình học. `dist/render.js` dựng cảnh; `dist/app.js` nối thao tác, Worker và đo kiểm.
-- [Ổn định toàn tán Hoàng Diệp](labs/HOANG-DIEP-ON-DINH.md), [Suối Ngân](WATER-LAB.md), [Yên Tức](YEN-TUC-LAB.md) và [mô tả phương pháp ban đầu](FORM-LAB.md) ghi các quy luật, công cụ và giới hạn đã biết. `npm test` chạy 14 nhóm kiểm tra mà không mở trình duyệt.
+- [Ổn định toàn tán Hoàng Diệp](labs/HOANG-DIEP-ON-DINH.md), [Suối Ngân](WATER-LAB.md) và [mô tả phương pháp ban đầu](FORM-LAB.md) ghi các quy luật, công cụ và giới hạn đã biết. `npm test` chạy 13 nhóm kiểm tra mà không mở trình duyệt.
 - Khi có bản mới đã được duyệt, lấy đúng commit GitHub đã kiểm, phục vụ và kiểm lại `dist/`, rồi đưa **chỉ** thư mục đó lên đích tĩnh đã được chủ dự án xác nhận. Ghi commit nguồn, phiên bản và URL đã chạy. Nếu cần dấu mã nguồn trong giao diện, đặt `dist/revision.js` trong gói phát hành theo commit đã kiểm, không lấy đó làm cam kết đổi mã nghệ thuật.
 - Repo này không có workflow tự phát hành, không mang khóa truy cập và không mang manifest trỏ về ID Site cũ. Không nối lại đích cũ, bật GitHub Pages hoặc Cloudflare tự động nếu chưa được yêu cầu.
 

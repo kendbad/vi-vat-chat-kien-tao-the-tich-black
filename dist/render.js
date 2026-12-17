@@ -1,7 +1,6 @@
 import {unit,dot,cross,sub,add,mul,mad,lerp,Y,STRIDE,rng,clamp,sCurve,mix} from './core.js';
 import * as src from './paint.js';
 import {crownRenderer} from './crown-gpu.js';
-import {yenVolumeRenderer,yenSlateFragment} from './yen-tuc-gpu.js';
 import {waterRenderer} from './water-gpu.js';
 import {waterRenderer as originalWaterRenderer} from './suoi-ngan-v2-gpu.js';
 export function mul4(a,b){
@@ -59,7 +58,7 @@ export function renderer(canvas){
        else if(v.length===4)g.uniform4fv(l,v);
        else if(v.length===3)g.uniform3fv(l,v);
        else if(v.length===2)g.uniform2fv(l,v);
-       else if(['mode','shadows','grain','opaqueColor','opaqueDepth','yenColor','yenDepth','yenFlux'].includes(k))g.uniform1i(l,v);
+       else if(['mode','shadows','grain','opaqueColor','opaqueDepth'].includes(k))g.uniform1i(l,v);
        else g.uniform1f(l,v);
      }
    }
@@ -86,7 +85,6 @@ export function renderer(canvas){
  const lbo=buffer(vaoLine,g.ARRAY_BUFFER);g.vertexAttribPointer(0,4,g.FLOAT,false,16,0);g.enableVertexAttribArray(0);
  let light,radius=1,indices=0,nlines=0,sun=unit([.72,1,.55]),last=0,wet=null,wetActive=false;
  let wetFactory=null;
- let yen=null,yenStone=null;
  let crown=null,crownActive=false;
  function geometry(){g.drawElements(g.TRIANGLES,indices,g.UNSIGNED_INT,0)}
  function initialShadow(){
@@ -113,8 +111,6 @@ export function renderer(canvas){
    }
    initialShadow();
    const err=g.getError();if(err)throw Error('WebGL/upload: '+err);
-   if(f.yen){if(!yen)yen=yenVolumeRenderer(g,program);if(!yenStone)yenStone=program(src.vertex,yenSlateFragment(src.fragment));yen.upload(f.yen)}
-   else if(yen){yen.dispose();yen=null}
    wetActive=Boolean(f.water);
    if(wetActive){
      const factory=f.info?.originalSuoi?originalWaterRenderer:waterRenderer;
@@ -125,12 +121,10 @@ export function renderer(canvas){
    else if(wet){wet.dispose();wet=null}
    last=0;
  }
- function frame({eye,dir,fov,mode,cut,time,wetEye=0,yenOpen=true}){
+ function frame({eye,dir,fov,mode,cut,time,wetEye=0}){
    const w=canvas.width,h=canvas.height,aspect=w/h;
    const fluid=wetActive&&(mode===0||mode===2);
-   const air=Boolean(yen)&&(mode===0||mode===1||mode===2);
-   if(yen)yen.advance(time,yenOpen);
-   if(fluid)wet.begin(w,h);else if(air)yen.begin(w,h);
+   if(fluid)wet.begin(w,h);
    g.viewport(0,0,w,h);g.clear(g.DEPTH_BUFFER_BIT|g.STENCIL_BUFFER_BIT);
    g.bindVertexArray(null);g.disable(g.DEPTH_TEST);sky({aspect,time,grain:0});g.drawArrays(g.TRIANGLES,0,3);
    if(!indices)return;
@@ -147,16 +141,15 @@ export function renderer(canvas){
    }
    const material={vp,light,radius,eye,sun,mode,time,cut,shadows:1,grain:0,wetEye,stream:wetActive?1:0};
    g.enable(g.DEPTH_TEST);
-   (yen?yenStone:paint)(material);geometry();
+   paint(material);geometry();
    if(crownActive)crown.draw(material);
    if(fluid)wet.end({vp,sun,eye,fov,mode,time,wetEye,nearPlane,farPlane});
-   else if(air)yen.end({eye,dir,sun,time,fov,mode,nearPlane,farPlane});
    if(mode===4){
      g.disable(g.DEPTH_TEST);g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);
      g.bindVertexArray(vaoLine);line({vp});g.drawArrays(g.LINES,0,nlines);g.disable(g.BLEND)
    }
    if(!last){last=1;const err=g.getError();if(err)throw Error('WebGL/draw: '+err)}
  }
- return {upload,frame,get fluidBuffer(){return wetActive},get yenLedger(){return yen?.ledger??null},get closeLeafLedger(){return crownActive?crown.ledger:null},samples:g.getParameter(g.SAMPLES),shadowSize,gl:g};
+ return {upload,frame,get fluidBuffer(){return wetActive},get closeLeafLedger(){return crownActive?crown.ledger:null},samples:g.getParameter(g.SAMPLES),shadowSize,gl:g};
 }
 

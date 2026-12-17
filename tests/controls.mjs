@@ -18,11 +18,13 @@ function visit(name){
   for(const [,path] of text.matchAll(/['"](\.\/[^'"]+\.(?:js|css))['"]/g))visit(path)
 }
 visit('index.html');
-assert.equal(files.size,39);
+assert.equal(files.size,37);
 assert.ok(files.has('./crown-surface.js'),'one static leaf baker is reachable from the app');
 assert.ok(files.has('./crown-continuity.js')&&files.has('./crown-gpu.js'),'whole-crown gate modules are reachable from the user entry');
 assert.ok(app.includes("new Camera(canvas,$('move'),$('look'))")&&app.includes('gpu=renderer(canvas)'),'default UI must activate the crown renderer without a diagnostic flag');
-assert.ok(files.has('./yen-tuc.js')&&files.has('./yen-tuc-gpu.js'));
+for(const sceneFile of ['yen-tuc.js','yen-tuc-gpu.js']){
+  assert.ok(!files.has('./'+sceneFile)&&!fs.existsSync(new URL(sceneFile,root)),'archived scenery must not ship: '+sceneFile);
+}
 assert.ok(files.has("./understory.js"));
 assert.ok(files.has('./headwater.js'));
 assert.ok(files.has('./landscape.js'),'missing archived terrain room source');

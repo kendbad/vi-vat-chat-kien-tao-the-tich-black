@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {habitatPreferences} from '../dist/habitat-state.js';
 import {waterView,PRESET_NAMES} from '../dist/suoi-ngan-v2-water.js';
-import {yenView,YEN_PRESETS} from '../dist/yen-tuc.js';
+import {studioForm,studioSpecimens} from '../dist/studio-form.js';
 
 const dist=new URL('../dist/',import.meta.url);
 let app=readFileSync(new URL('app.js',dist),'utf8')
@@ -16,7 +16,7 @@ let app=readFileSync(new URL('app.js',dist),'utf8')
  .replace('gpu=renderer(canvas);','gpu=globalThis.mockRenderer(canvas);');
 const initial=readFileSync(new URL('index.html',dist),'utf8');
 assert.ok(initial.includes('id="habitatViews"'));
-assert.doesNotMatch(initial, /terrainField|terrainSeed|Khe Vòng|Bãi Tích/);
+assert.doesNotMatch(initial, /terrainField|terrainSeed|Khe Vòng|Bãi Tích|yenViews|yenControls|yenSource|Yên Tức/);
 const css=readFileSync(new URL('style.css',dist),'utf8');
 assert.match(css,/#habitatViews button\{[^}]+min-height:44px/);
 assert.match(css,/#habitatViews\[hidden\]\{display:none\}/);
@@ -46,7 +46,7 @@ let count=0;
 async function fixture(width,height,search,session){
  const e=new Map(),requested=[],poses=[],draws=[];let queuedFrame;
  const element=id=>{if(!e.has(id))e.set(id,new Element());return e.get(id)};
- for(const [,id] of initial.matchAll(/id="([^"]+)"/g))element(id);
+ for(const [,tag,id] of initial.matchAll(/(<[^>]*?\sid="([^"]+)"[^>]*>)/g))element(id).hidden=tag.includes("hidden");
  element('loading').append(new Element());
  let currentClass=false;
  Object.assign(globalThis,{document:{getElementById:element,createElement:()=>new Element(),addEventListener(){},body:{classList:{toggle(k,v){if(k==='habitat-active')currentClass=v}}}},
@@ -78,7 +78,7 @@ assert.equal(Object.hasOwn(requested.at(-1),'layout'),false);
 assert.equal(e('samples').children.length,7);
 assert.equal(e('samples').children[6].attrs['aria-controls'],'habitatViews');
 assert.equal(e('samples').children[6].attrs['aria-expanded'],'true');
-assert.deepEqual(e('habitatViews').children.map(x=>x.textContent),['Mạch Xuân','Suối Ngân','Yên Tức']);
+assert.deepEqual(e('habitatViews').children.map(x=>x.textContent),['Mạch Xuân','Suối Ngân']);
 assert.equal(e('habitatViews').children[1].attrs['aria-pressed'],'true');
 assert.equal(e('habitatViews').hidden,false);assert.equal(currentClass(),true);
 assert.deepEqual(poses.at(-1),waterView(2609,1,2));
@@ -127,27 +127,45 @@ assert.deepEqual(oldFirst.e('waterViews').children.map(x=>x.textContent),PRESET_
 console.log('Sinh cảnh wiring 430×932 and 1280×800: V2 four views; old 417/862 URLs ignore rejected layout; Mạch Xuân separate; original reset PASS (browser-free).');
 
 
-for(const [w,h] of [[320,780],[430,932],[1280,800]]){
- const y=await fixture(w,h,'?mau=yen-tuc&goc=cuon&nguon=dong',storage());
- assert.equal(y.requested.at(-1).id,8);
- assert.deepEqual(y.poses.at(-1),yenView(2,w/h));
- assert.deepEqual(y.e('yenViews').children.map(x=>x.textContent),YEN_PRESETS);
- assert.equal(y.e('waterViews').hidden,true);
- assert.equal(y.e('yenControls').hidden,false);
- y.render(1);
- assert.equal(y.draws.at(-1).yenOpen,false);
- const n=y.poses.length,newMesh=y.requested.length;
- y.e('yenSource').onclick();await y.flush();y.render(2);
- assert.equal(y.draws.at(-1).yenOpen,true);
- assert.equal(y.poses.length,n);assert.equal(y.requested.length,newMesh);
- y.e('yenViews').children[3].onclick();await y.flush();
- assert.deepEqual(y.poses.at(-1),yenView(3,w/h));
- y.e('habitatViews').children[1].onclick();await y.flush();
- assert.equal(y.requested.at(-1).id,7);assert.equal(y.e('yenViews').hidden,true);
- y.e('habitatViews').children[2].onclick();await y.flush();
- assert.equal(y.requested.at(-1).id,8);assert.deepEqual(y.poses.at(-1),yenView(3,w/h));
+// Old bookmarks and room state predate this version. Neither the deprecated
+// query nor a legacy id 8 in sessionStorage may expose a half-loaded room.
+const storageKey='vmm-terrain-room-habitat';
+const legacyState={last:8,views:{
+  6:{seed:925,stage:.45,preset:0},
+  7:{seed:127,stage:.65,preset:2},
+  8:{seed:404,stage:.2,preset:3,yenOpen:false}
+}};
+assert.equal(studioSpecimens.length,8);
+assert.throws(()=>studioForm(8),RangeError);
+for(const [w,h] of [[320,780],[430,932],[932,430],[1280,800]]){
+ for(const oldName of ['yen-tuc','linh-khi']){
+  const session=storage();session.setItem(storageKey,JSON.stringify(legacyState));
+  const y=await fixture(w,h,'?mau='+oldName+'&goc=cuon&nguon=dong',session);
+  assert.equal(y.e('name').textContent,'Hoàng diệp');
+  assert.equal(y.requested.length,1);
+  assert.equal(y.requested[0].id,0);
+  assert.equal(y.requested[0].seed,2609);
+  assert.ok(y.e('habitatViews').hidden&&y.e('waterViews').hidden&&y.e('error').hidden);
+  y.render(1000);assert.equal(y.draws.length,1);
+  assert.ok(!Object.hasOwn(y.draws[0],'yenOpen'));
+  assert.ok(y.e('loading').hidden,'old deep link must open a completed ordinary view');
+  y.e('samples').children[6].onclick();await y.flush();
+  assert.deepEqual(y.e('habitatViews').children.map(b=>b.textContent),['Mạch Xuân','Suối Ngân']);
+  assert.equal(y.requested.at(-1).id,6);
+  assert.equal(y.requested.at(-1).seed,925);
+  assert.equal(y.requested.at(-1).age,.45);
+  const migr=JSON.parse(session.getItem(storageKey));
+  assert.equal(migr.last,6);
+  assert.deepEqual(Object.keys(migr.views),['6','7']);
+  assert.equal(migr.views[7].seed,127);
+  y.e('habitatViews').children[1].onclick();await y.flush();
+  assert.equal(y.requested.at(-1).id,7);
+  assert.equal(y.requested.at(-1).seed,127);
+  assert.equal(y.requested.at(-1).age,.65);
+  assert.deepEqual(y.poses.at(-1),waterView(127,.65,2));
+ }
 }
-console.log('Yên Tức four views on small/phone/desktop, independent room state and source toggle without a new mesh or reset: PASS');
+console.log('Retired links fall back to Cổ thụ; legacy room selection safely opens Mạch Xuân; supported room settings remain (8 route/viewport combinations).');
 
 const closeSearch=await fixture(430,932,'?la-gan=1&goc=canh',storage());
 assert.equal(closeSearch.requested.at(-1).id,0);
