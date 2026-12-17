@@ -1,147 +1,172 @@
-import {closeVertex} from './close-sprig.js';
-import {indexCrown,createFrontier,updateFrontier,slotGeometry,crownDistance,MAX_VERTS,MAX_INDICES,STRIDE,SLOT_COUNT} from './crown-continuity.js';
+import {VERTICES,PACK,bakeCrown} from './crown-surface.js';
 
-// Same thin-tissue lighting for all old and refined blades. At the
-// replacement endpoint both have the source shape, colour and organ UV.
-function tissueFragment(gallery,enhanced){
- const at='    // Preserve the incident';
- if(!gallery.includes(at))throw Error('Hoàng Diệp không có điểm nối chất lá.');
- return gallery
-   .replace('in vec3 p,N,tint,state,lpos;',`in vec3 p,N,tint,state,lpos;
-in vec2 veinCoord;
-uniform float organPixels;
-${enhanced?'flat in float fine;':'const float fine=0.;'}`)
-   .replace(at,`
-    float tOrgan=clamp(veinCoord.y,0.,1.),sOrgan=abs(veinCoord.x);
-    float roll=fwidth(veinCoord.x),field=fwidth(tOrgan),fread=max(roll,field*1.9);
-    float footprint=organPixels/max(.09,length(p-eye));
-    float legible=smoothstep(43.,127.,footprint);
-    float antialias=(1.-smoothstep(.035,.14,fread))*legible;
-    float ribWidth=mix(.052,.013,tOrgan);
-    float ribTissue=(1.-smoothstep(ribWidth*.55,ribWidth+max(.007,roll),sOrgan))*(1.-.68*tOrgan);
-    float arcs=(5.31+.39*state.y)*tOrgan-.76*sOrgan-.42*sOrgan*sOrgan+.097*veinCoord.x+.084*sin(11.*tOrgan+state.y*5.);
-    float distanceToVein=abs(fract(arcs+.5)-.5);
-    float secondaryVein=(1.-smoothstep(.014,.036+min(.085,fwidth(arcs)*.65),distanceToVein))
-      *smoothstep(.030,.16,sOrgan)*(1.-smoothstep(.61,.91,sOrgan))*smoothstep(.14,.33,tOrgan)*(1.-smoothstep(.74,.94,tOrgan));
-    float venation=antialias*(.234*ribTissue+.080*secondaryVein);
-    leaf=mix(leaf,leaf*vec3(1.19,1.24,.97)+vec3(.044,.050,.013),venation);
-    float softening=legible*.26+fine*.74;
-    ${at}`)
-   .replace('vec3 env=hemi*mix(.492,.7,shadow)','vec3 env=hemi*(mix(.492,.7,shadow)+(.062+.023*(1.-shadow))*softening)')
-   .replace('gloss*.043','gloss*mix(.043,.030,softening)')
-   .replace('(.032+.061*bounce)','(mix(.032,.023,softening)+.061*bounce)');
+const vertex=`#version 300 es
+precision highp float;
+layout(location=0) in vec4 pose;
+layout(location=1) in vec4 normalArch;
+layout(location=2) in vec2 phases;
+layout(location=3) in vec4 color;
+layout(location=4) in vec4 intrinsic;
+uniform mat4 vp;
+uniform int mode;
+uniform float time;
+out vec3 world,skin;
+out vec2 uv;
+flat out vec4 fiber;
+flat out vec4 pigment;
+void main(){
+  world=pose.xyz;
+  if(mode==0){
+    vec2 gust=sin(time*vec2(1.27,2.09)+phases*3.14159265);
+    world+=vec3(.69,-.12,.28)*(pose.w*(gust.x+.44*gust.y));
+  }
+  skin=normalArch.xyz;
+  uv=intrinsic.xy*vec2(.015625,1.);
+  fiber=vec4(intrinsic.z,normalArch.w*2.0479375,intrinsic.w*.0025,0.);
+  pigment=color*vec4(2.,1.,1.,1.);
+  gl_Position=vp*vec4(world,1.);
+}`;
+
+const varying=`
+in vec3 world,skin;
+in vec2 uv;
+flat in vec4 fiber,pigment;
+out vec4 outColor;
+// Growth moves the widest part of each wing independently. The warp
+// tapers cubically at both ends so the attachment and point cannot drift.
+float liveWidth(){
+  float u=uv.x,t=u+u-1.,w=4.*u*(1.-u);
+  float shoulder=(.53-pigment.a)*.38+(fiber.y-1.)*.11+.17*fiber.z*sign(uv.y);
+  float v=t+clamp(shoulder,-.19,.19)*w*w*w;
+  return 1.-v*v;
 }
-function coarseVertex(src){
- return src.replace('out vec3 p,N,tint,state,lpos;',`
- layout(location=4) in vec2 tissue;
- out vec3 p,N,tint,state,lpos;
- out vec2 veinCoord;`).replace('N=normal;tint=color;state=attrs;',
-      'N=normal;tint=color;state=attrs;veinCoord=vec2(tissue.x*2.56-1.28,tissue.y);');
+`;
+const depthFragment=`#version 300 es
+precision highp float;
+${varying}
+void main(){
+  if(fiber.x<.5&&liveWidth()<abs(uv.y))discard;
+  outColor=vec4(0.);
+}`;
+const fragment=`#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2DShadow;
+uniform mat4 light;
+uniform vec3 eye,sun;
+uniform int mode;
+uniform sampler2DShadow shadows;
+uniform highp sampler3D grain;
+uniform float radius,cut;
+${varying}
+float shadowAt(vec3 p,vec3 n){
+  vec3 q=(light*vec4(p,1.)).xyz*.5+.5;
+  float c=abs(dot(n,sun));
+  float slope=sqrt(max(0.,1.-c*c))/max(.18,c);
+  float texel=1./float(textureSize(shadows,0).x);
+  q.z-=.00021+texel*min(3.6,1.17*slope);
+  vec2 d=vec2(.43*texel);
+  return .25*(texture(shadows,q+vec3(d,0.))+texture(shadows,q-vec3(d,0.))+
+    texture(shadows,q+vec3(d.x,-d.y,0.))+texture(shadows,q-vec3(d.x,-d.y,0.)));
 }
-function refinedVertex(src){
- return closeVertex(src).replace('uniform float fine;',`
-layout(location=10) in vec2 sourceOrgan;
-layout(location=11) in float leafSlot;
-uniform vec4 crownA,crownB;
-flat out float fine;`)
-   .replace(' vec3 coarse=position,target=mature;',`
- int slot=int(round(leafSlot));fine=slot<4?crownA[slot]:crownB[slot-4];
- vec3 coarse=position,target=mature;`)
-   .replace('veinCoord=organ;', 'veinCoord=mix(sourceOrgan,organ,fine);');
+vec3 palette(float t){
+  return t<.5?mix(vec3(.07,.18,.34),vec3(.18,.72,.65),t*2.):
+    mix(vec3(.18,.72,.65),vec3(1.,.7,.28),t*2.-1.);
 }
-export function crownRenderer(gl,shader,originalVertex,galleryFragment,main){
- // Reused programs only, buffers belong to the particular seed/stage.
- const coarse=shader(coarseVertex(originalVertex),tissueFragment(galleryFragment,false));
- const local=shader(refinedVertex(originalVertex),tissueFragment(galleryFragment,true));
- const E=gl.ELEMENT_ARRAY_BUFFER,A=gl.ARRAY_BUFFER;
- const zeros=new Uint32Array(MAX_INDICES);
- let gpu=null,current=null,bytesFrame=0,peakTransfer=0,t=0;
- function dispose(){
-   if(!gpu)return;
-   gl.bindVertexArray(main);gl.disableVertexAttribArray(4);
-   gl.deleteBuffer(gpu.uv);gl.deleteVertexArray(gpu.vao);gl.deleteBuffer(gpu.v);gl.deleteBuffer(gpu.e);
-   current=null;gpu=null;bytesFrame=0;peakTransfer=0;
- }
- function upload(f){
-   dispose();
-   const c=indexCrown(f),uv=gl.createBuffer();
-   // No extra coarse vertices. A two-byte tissue coordinate describes them.
-   gl.bindVertexArray(main);gl.bindBuffer(A,uv);gl.bufferData(A,c.organ,gl.STATIC_DRAW);
-   gl.enableVertexAttribArray(4);gl.vertexAttribPointer(4,2,gl.UNSIGNED_BYTE,true,2,0);
-   const uvBytes=c.organ.byteLength;c.organ=null;
-   const vao=gl.createVertexArray(),v=gl.createBuffer(),e=gl.createBuffer();
-   gl.bindVertexArray(vao);gl.bindBuffer(A,v);gl.bufferData(A,SLOT_COUNT*MAX_VERTS*STRIDE*4,gl.DYNAMIC_DRAW);
-   const attribs=[3,3,3,3,4,4,3,3,2,1,2,1];
-   let ptr=0;
-   attribs.forEach((n,k)=>{
-     gl.enableVertexAttribArray(k);gl.vertexAttribPointer(k,n,gl.FLOAT,false,STRIDE*4,ptr);
-     ptr+=4*n;
-   });
-   gl.bindBuffer(E,e);gl.bufferData(E,SLOT_COUNT*MAX_INDICES*4,gl.DYNAMIC_DRAW);
-   gl.bindVertexArray(main);
-   gpu={uv,vao,v,e,count:f.indices.length,uvBytes,bytes:uvBytes+4*SLOT_COUNT*(MAX_VERTS*STRIDE+MAX_INDICES)};
-   current=createFrontier(c);
- }
- function set(target,offset,a){
-   gl.bufferSubData(target,offset,a);bytesFrame+=a.byteLength
- }
- function leave(q){
-   gl.bindVertexArray(gpu.vao);gl.bindBuffer(E,gpu.e);set(E,q.i*MAX_INDICES*4,zeros);
-   q.faces=0;q.sourceTriangles=0;
- }
- function enter(q){
-   const c=slotGeometry(current.map,q.group,q.i);
-   // Only the small refinement pool ever uploads on frames. The large
-   // original index buffer remains immutable on desktop and mobile.
-   gl.bindVertexArray(gpu.vao);gl.bindBuffer(A,gpu.v);
-   set(A,q.i*MAX_VERTS*STRIDE*4,c.points);
-   gl.bindBuffer(E,gpu.e);
-   const inds=new Uint32Array(MAX_INDICES);inds.set(c.indices);
-   set(E,q.i*MAX_INDICES*4,inds);
-   q.faces=c.faces;q.sourceTriangles=c.sourceTriangles;
- }
- function advance(F,height,dpr,aspect,forced){
-   bytesFrame=t=0;
-   if(!current)return;
-   const start=performance.now();
-   updateFrontier(current,F,height,dpr,aspect,enter,leave,forced);
-   t=performance.now()-start;
-   peakTransfer=Math.max(peakTransfer,bytesFrame);
- }
- function draw(material,height,dpr,fov){
-   if(!current)return false;
-   const organPixels=.233*height/(2*Math.tan(fov*.5)*Math.max(1,dpr)),M={...material,organPixels};
-   const slots=current.slots.filter(x=>x.group);
-   // The approved whole-tree framing uses the original program, not
-   // an extra per-pixel tissue path that is too far away to read.
-   if(!slots.length&&organPixels/Math.max(.09,crownDistance(current.map,material.eye))<=43)return false;
-   gl.bindVertexArray(main);coarse(M);
-   if(!slots.length){gl.drawElements(gl.TRIANGLES,gpu.count,gl.UNSIGNED_INT,0);return true}
-   const selected=slots.map(q=>q.group).sort((a,b)=>a.start-b.start);
-   let j=0;
-   for(const a of selected){
-      if(a.start>j)gl.drawElements(gl.TRIANGLES,a.start-j,gl.UNSIGNED_INT,j*4);
-      j=a.start+a.count;
-   }
-   if(j<gpu.count)gl.drawElements(gl.TRIANGLES,gpu.count-j,gl.UNSIGNED_INT,j*4);
-   const weights=current.slots.map(q=>q.w);
-   local({...M,crownA:weights.slice(0,4),crownB:weights.slice(4,8)});
-   gl.bindVertexArray(gpu.vao);
-   // One refinement draw regardless of cluster count; untouched slots
-   // in this dynamic GL buffer contain index zero (degenerate, no surface).
-   const maxIndex=Math.max(...slots.map(q=>(q.i+1)*MAX_INDICES));
-   gl.drawElements(gl.TRIANGLES,maxIndex,gl.UNSIGNED_INT,0);
-   gl.bindVertexArray(main);return true;
- }
- return {upload,advance,draw,dispose,get ledger(){
-   if(!current)return null;
-   const s=current.slots.filter(q=>q.group),coarse=s.reduce((r,q)=>r+q.sourceTriangles,0),
-     fine=s.reduce((r,q)=>r+q.faces,0),submitted=s.length?(s.at(-1).i+1)*MAX_INDICES/3:0;
-   return {allLeaves:current.map.total,regions:current.map.groups.length,visibleRegions:current.visible,
-     activeRegions:s.length,phase:s.map(q=>[q.group.id,+q.w.toFixed(4)]),transformedLeaves:s.reduce((a,q)=>a+q.group.leaves.length,0),
-     baseTriangles:gpu.count/3,newFaces:fine,removedCoarseFaces:coarse,
-     visibleTopologyTriangles:gpu.count/3+fine-coarse,submittedTriangles:gpu.count/3+submitted-coarse,
-     addedBufferBytes:gpu.bytes,cpuTissueBytes:current.map.cpuBytes,frameUploadBytes:bytesFrame,
-     maxFrameUploadBytes:peakTransfer,dispatchMs:+t.toFixed(3),shadow:'exact original static shadow map'}
- }};
+void main(){
+  float filterWidth=fwidth(uv.y)+fwidth(uv.x)*2.8;
+  float u=uv.x,x=uv.y,y=abs(x),W=liveWidth();
+  bool stem=fiber.x>.5;
+  if(!stem&&y>W)discard;
+  if(mode==3&&world.y>cut)discard;
+  float edgeT=clamp(y/max(.01,W),0.,1.);
+  float mid=1.-smoothstep(.006,.012+.044*(1.-u),y);
+  vec3 normal=normalize(skin);
+  vec3 dir=normalize(eye-world);
+  float cosine=dot(normal,sun);
+  float back=1.-smoothstep(-.45,.18,dot(normal,dir)),rim=pow(1.-min(1.,abs(dot(normal,dir))),3.);
+  float shade=mode==3?1.:shadowAt(world,normal);
+  if(mode!=0){
+    float mass=mix(.58,.39,edgeT)+mid*.15;
+    vec3 base=(mode==2||mode==3)?palette(clamp((mass-.12)*1.18,0.,1.)):vec3(.72,.725,.688);
+    outColor=vec4(base*(.29+.34*(.69+.31*normal.y)+.53*max(0.,cosine)*shade+.15*rim),1.);
+    if(mode==4)outColor.rgb*=.39;
+    return;
+  }
+  // Stable stem pigment and intralaminar coordinates. Only secondary veins
+  // and micrograin lose contrast when their own feature is subpixel.
+  float localT=clamp(u,0.,1.);
+  float phase=(5.41+1.25*pigment.w+fiber.z)*localT-(1.1-.37*localT)*y-.49*y*y
+    +sign(x)*(.11+.059*pigment.w)+.084*sin(11.*localT+4.*pigment.w+1.1*x);
+  float read=1.-smoothstep(.11,.61,filterWidth);
+  float emergence=smoothstep(.003,.057,y)*(1.-smoothstep(.71,.982,edgeT))
+    *smoothstep(.017,.15,localT)*(1.-smoothstep(.74,.96,localT));
+  float vein=(1.-smoothstep(.006,.038+min(.05,filterWidth*.56),abs(fract(phase+.5)-.5)))*emergence;
+  float child=phase-(.57+.27*pigment.w)*max(0.,y-.24)*(.89+.11*sin(17.*localT));
+  float fork=emergence*(1.-smoothstep(.009,.079,filterWidth))*smoothstep(.205,.324,y)
+    *(1.-smoothstep(.003,.020+filterWidth*.24,abs(fract(child+.5)-.5)));
+  vec3 leaf=pigment.rgb*(.852+.117*localT+.066*y);
+  vec3 site=vec3(fiber.y+2.91*localT,1.29*x+pigment.w,fiber.z);
+  vec3 tissue=textureLod(grain,site,clamp(log2(1.+23.*filterWidth),0.,5.)).rgb-.5;
+  leaf*=1.+read*(dot(tissue,vec3(.138,.084,.076))+.029*sin(phase*6.28+.09));
+  leaf*=mix(vec3(1.),vec3(1.103,1.056,.924),smoothstep(.77,1.08,edgeT)*.82);
+  leaf=mix(leaf,leaf*vec3(1.19,1.27,.98)+vec3(.057,.044,.012),.85*mid*(1.-.45*localT)+.33*read*vein+.187*fork);
+  leaf*=1.+back*vec3(.035,.022,-.045);
+  if(stem){
+    float tip=smoothstep(-.79,.085,u);
+    leaf=mix(mix(vec3(.50,.31,.108),leaf,.215),.77*leaf+vec3(.136,.104,.042),tip);
+  }
+  float bounce=max(0.,dot(normal,normalize(vec3(-.68,.75,-.84))));
+  vec3 hemi=mix(vec3(.36,.29,.26),vec3(.72,.88,1.04),.5+.5*normal.y);
+  vec3 env=hemi*mix(.51,.705,shade)+vec3(.060,.070,.10)+vec3(.074,.105,.061)*(1.-shade);
+  vec3 lightColor=leaf*(env+vec3(1.02,.88,.64)*max(0.,cosine)*shade*.78+vec3(.29,.4,.46)*bounce*.6)
+      +leaf*vec3(1.17,.91,.52)*max(0.,-cosine)*(.37+.12*(1.-shade))*(.29+.71*shade);
+  lightColor+=leaf*(1.-shade)*(.073+.11*max(0.,dot(normal,normalize(vec3(.52,.79,-.51)))));
+  if(stem)lightColor=mix(lightColor,leaf*.865,.42+.35*smoothstep(-.39,.12,u));
+  float gloss=pow(max(0.,dot(normal,normalize(sun+dir))),31.)*shade;
+  lightColor+=vec3(1.,.89,.66)*gloss*.029+rim*vec3(.77,.95,1.)*(.023+.049*bounce);
+  float mist=clamp((length(world-eye)/radius-2.3)*.046,0.,.13);
+  lightColor=mix(lightColor,vec3(.32,.43,.47),mist);
+  outColor=vec4(lightColor*(1.09-.12*lightColor),1.);
+}`;
+
+export function crownRenderer(gl,shader,main){
+  const tissue=shader(vertex,fragment),depth=shader(vertex,depthFragment);
+  let gpu=null;
+  function dispose(){
+    if(!gpu)return;
+    gl.bindVertexArray(main);
+    gl.deleteBuffer(gpu.mesh);gl.deleteBuffer(gpu.indices);gl.deleteVertexArray(gpu.vao);gpu=null;
+  }
+  function upload(f){
+    dispose();
+    const data=f.crownMesh??bakeCrown(f.crown);
+    const vao=gl.createVertexArray(),mesh=gl.createBuffer(),indices=gl.createBuffer();
+    gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,mesh);
+    gl.bufferData(gl.ARRAY_BUFFER,data.vertices,gl.STATIC_DRAW);
+    function attribute(i,k,type,offset,normalized=false){
+      gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,k,type,normalized,PACK,offset);
+    }
+    attribute(0,4,gl.FLOAT,0);
+    attribute(1,4,gl.SHORT,16,true);
+    attribute(2,2,gl.SHORT,24,true);
+    attribute(3,4,gl.UNSIGNED_BYTE,28,true);
+    attribute(4,4,gl.BYTE,32);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indices);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,data.indices,gl.STATIC_DRAW);
+    gl.bindVertexArray(main);
+    gpu={vao,mesh,indices,count:data.count,n:data.indices.length,bytes:data.vertices.byteLength+data.indices.byteLength,base:f.indices.length/3};
+  }
+  function draw(m,shadow=false){
+    if(!gpu)return;
+    gl.bindVertexArray(gpu.vao);
+    (shadow?depth:tissue)(m);
+    gl.drawElements(gl.TRIANGLES,gpu.n,gl.UNSIGNED_INT,0);
+    gl.bindVertexArray(main);
+  }
+  return {upload,draw,dispose,get ledger(){
+    if(!gpu)return null;
+    return {allLeaves:gpu.count,shape:'rib-fold-v2',leafVertices:gpu.count*VERTICES,
+      baseTriangles:gpu.base,leafTriangles:gpu.n/3,submittedTriangles:gpu.base+gpu.n/3,
+      addedBufferBytes:gpu.bytes,frameUploadBytes:0,shadow:'same folded morphology, rest pose'};
+  }};
 }

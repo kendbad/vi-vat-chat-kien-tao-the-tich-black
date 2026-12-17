@@ -1,3 +1,4 @@
+import {galleryLeaf} from './crown-continuity.js';
 import {noise,fb,sin,cos,max,min,abs,pow,sqrt,exp,atan2,TAU,PI,floor,add,sub,mul,mad,dot,len,cross,unit,Y,X,lerp,rng,axis,clamp,mix,smooth,curve,LEAF,PETAL,MOSS,WOOD,BLOOM,ROCK,GEM} from './core.js';
 import {Volume} from './volume.js';
 import {fern,flower,leaflet,tendril} from './organs.js';
@@ -91,7 +92,7 @@ function stemSkin(m,path,radius,sections,portPlans,color,foot=null){
     f.hole={rim,p,out:unit(sub(p,base)),axis:direction(t),base,parentR:radius(t)};
   }
   for(let j=0;j<tip.length;j++)m.tri(tail,tip[j],tip[(j+1)%tip.length]);
-  return {ports:allocated.map(f=>f.hole),at};
+  return {ports:allocated.map(f=>f.hole),at,radius};
 }
 
 function growFrom(guide,port,settle=.52){
@@ -193,62 +194,6 @@ function hoangBlade(m,p,d,w,color,rnd){
 }
 
 
-// Standalone Hoàng Diệp: genuine joined petiole and a curved blade. This
-// crown path is never used by the streamside specimen.
-function galleryLeaf(m,p,d,w,color,rnd){
-  // Broad, mature blades carry a second fold; the narrower shoots keep one.
-  // This is decided from the blade itself, never its camera or distance.
-  const length=len(d);
-  const form=w>.051 && w/length>.189 ? 12 : 10;
-  const [a,b,c,f]=rnd,along=unit(d),side=unit(cross(along,[a*.42-.21,1,b*.38-.19])),
-    rawUp=cross(side,along),turn=(c-.5)*1.36,
-    up=add(mul(rawUp,cos(turn)),mul(side,sin(turn))),across=cross(along,up),
-    neck=.153+.079*a,neckW=.102+.063*b,shift=.14*sin(f*TAU),
-    slope=.47+.22*sin(a*TAU),tilt=.30*(b-.5),
-    y=(t,x)=>.074+slope*(t-neck)+tilt*x,
-    local=(t,x,deviation=0)=>mad(mad(mad(p,d,t),across,w*x),up,w*(y(t,x)+deviation)),
-    wingR=.398+.103*b,wingL=.516+.109*f,
-    rSide=.849+.173*c,lSide=-.864-.148*a,
-    topT=1,topX=.096*sin(f*TAU+.3),
-    // The 10-face form has a rising, lightly recurved tip. Two near
-    // shoulders and the 12-face fold can bend it further and keep a
-    // positive body thickness guaranteed at their real shared ridge.
-    bend=form===12 ? -.18-.21*f : .078-.129*f,
-    R=local(wingR,rSide),L=local(wingL,lSide),T=local(topT,topX,bend);
-  let P,I,dense,tint,time;
-  // Domain order is proximal before both shoulder samples. The margin
-  // vertices and petiole belly are on a common plane until the R-L fold.
-  const A=local(neck,neckW),B=local(neck,shift*neckW,.173+.056*c),
-    C=local(neck,-neckW*(.91+.17*f)),
-    S=mad(lerp(R,L,.439+.092*a),up,w*(.193+.081*b));
-  P=[p,A,B,C,R,T,L];
-  I=[[0,1,2],[0,2,3],[0,3,1],[1,3,6],[1,6,4],[4,6,5]];
-  if(form===12){
-    // A slanted petiole ring puts its third corner on the lower keel.
-    // The two skins now curve apart from the neck into the blade without
-    // a material-only bottom plane or an extra decorative triangle.
-    P[2]=local(neck+.063+.023*f,shift*neckW,-.172-.042*b);
-    P.push(S);
-    I=[[0,1,3],[0,2,1],[0,3,2],
-       [7,1,4],[7,4,5],[7,5,6],[7,6,3],[7,3,1],
-       [2,4,1],[2,5,4],[2,6,5],[2,3,6]];
-  }else I.push([2,1,4],[2,4,5],[2,5,6],[2,6,3]);
-  dense=[.75,.741,.71,.741,.392,.53,.411,.705];
-  tint=[.76,.873,.928,.841,.971,1.006,.955,1.031];
-  time=[0,neck,form===12?neck+.063+.023*f:neck,neck,wingR,1,wingL,(wingR+wingL)*.5];
-  const flex=.079*length,normal=Array.from({length:P.length},()=>[0,0,0]);
-  for(const [i,j,k] of I){
-    const n=cross(sub(P[j],P[i]),sub(P[k],P[i])),q=mul(n,1/sqrt(len(n)||1));
-    normal[i]=add(normal[i],q);normal[j]=add(normal[j],q);normal[k]=add(normal[k],q);
-  }
-  const base=m.xyz;
-  for(let i=0;i<P.length;i++){
-    // Fewer, carefully shaped surfaces, not a second floating vein decal.
-    m.vertex(P[i],unit(normal[i]),mul(color,tint[i]),8,dense[i],flex*time[i]);
-  }
-  for(const [a,b,c] of I)m.tri(base+a,base+b,base+c);
-}
-
 function planPhyllome(base,dir,span,key,light,r){
   const side=unit(cross(dir,Y)),end=mad(base,dir,span),s=mul(Y,.24*span),
     nodes=[[...base.slice(0,3),.039],[...mad(lerp(base,end,.38),s,-.24),.03],[...mad(lerp(base,end,.73),side,span*.09),.02],[...mad(end,s,1),.007]],
@@ -294,7 +239,7 @@ function growShoot(m,shoot,plans,grow,noLeaves=false,compact=false,gallery=false
     if(!noLeaves)for(let i=0;i<plant.leaves.length;i++){
       if(compact&&!riparianLeafIndices.includes(i))continue;
       const x=plant.leaves[i],k=compact?1.12:1;
-      if(gallery)galleryLeaf(m,stem.at(x.t),x.d,x.W,x.col,x.rnd);
+      if(gallery)galleryLeaf(m,stem.at(x.t),x.d,x.W,x.col,x.rnd,stem.radius(x.t));
       else hoangBlade(m,stem.at(x.t),mul(x.d,k),x.W*k,x.col,x.rnd);
     }
   }
@@ -407,7 +352,7 @@ export function elder(m,r,bed,stage,habitat=null){
       tendril(m,vine,5,[.32,.39,.15],LEAF,0,true);
       for(let j=0;j<22;j++){
         const p=curve(vine,j/23),d=mul(axis(j*2.4,-.97),.095),col=[.51,.63,.18];
-        if(habitat===null)galleryLeaf(m,p,d,.020,col,[r(),r(),r(),r()]);
+        if(habitat===null)galleryLeaf(m,p,d,.020,col,[r(),r(),r(),r()],p[3],true);
         else leaflet(m,p,d,.028,col,r);
       }
     }

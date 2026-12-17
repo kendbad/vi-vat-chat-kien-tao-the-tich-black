@@ -1,3 +1,4 @@
+import {finishCrown} from './crown-continuity.js';
 import {Mesh,rng,clamp} from './core.js';
 import {elder} from './tree.js';
 import {substrate,colony,crystals} from './earth.js';
@@ -55,5 +56,6 @@ export function form(id,seed=2609,stage=1,{layout,rain}={}){
   }
   const out=m.finish();out.info={...out.info,seed,stage,genMs:performance.now()-t0};
   if(water)out.water=water;
+  if(id===0)finishCrown(m,out);
   return out;
 }

@@ -36,46 +36,7 @@ function volumeTexture(gl){
  gl.generateMipmap(gl.TEXTURE_3D);
 }
 
-// A thin-tissue material for tag 8 on the standalone crown. Other scenes
-// retain the original GL program, and all other materials take its old path.
-function hoangGalleryFrag(original){
-  const marker='  vec3 c=tint;';
-  if(!original.includes(marker))throw new Error('No crown material slot');
-  return original.replace(marker,`
-  if(k==8){
-    vec3 planeN=normalize(N);
-    float t=smoothstep(-.14,.14,dot(planeN,v));
-    float s=dot(planeN,sun);
-    float lit=mix(max(0.,-s),max(0.,s),t);
-    float dim=mix(max(0.,s),max(0.,-s),t);
-    float held=planeN.y*(2.*t-1.);
-    float b=dot(planeN,normalize(vec3(-.68,.75,-.84)));
-    float bounce=mix(max(0.,-b),max(0.,b),t);
-    vec3 leaf=tint*(.86+.26*texture(grain,p*.91).g);
-    float rib=smoothstep(.63,.71,state.y)*(1.-smoothstep(.711,.744,state.y));
-    leaf=mix(leaf,leaf*vec3(1.105,1.058,1.026),rib*.71);
-
-    // Preserve the incident-versus-occluded contrast, but carry a little
-    // coloured diffuse light through the leaf even in a cast shadow.
-    vec3 hemi=mix(vec3(.36,.29,.26),vec3(.72,.88,1.04),.5+.5*held);
-    float shaded=1.-shadow;
-    vec3 env=hemi*mix(.492,.7,shadow)+vec3(.060,.070,.10)
-      +vec3(.029,.042,.029)*shaded;
-    vec3 light=leaf*(env+vec3(1.02,.88,.64)*lit*shadow*.78+vec3(.29,.4,.46)*bounce*.6)
-      +leaf*vec3(1.17,.91,.52)*dim*(.39+.12*shaded)*(.29+.71*shadow);
-    float g=dot(planeN,normalize(sun+v));
-    float gloss=pow(mix(max(-g,0.),max(g,0.),t),31.)*shadow;
-    light+=vec3(1.,.89,.66)*gloss*.043;
-    light+=rim*vec3(.77,.95,1.)*(.032+.061*bounce);
-    float mist=clamp((length(p-eye)/radius-2.3)*.046,0.,.13);
-    light=mix(light,vec3(.32,.43,.47),mist);
-    outColor=vec4(light*(1.09-.12*light),1.);
-    return;
-  }
-  vec3 c=tint;`);
-}
-
-export function renderer(canvas,{nearTrial=new URLSearchParams(globalThis.location?.search??'').get('la-gan')!=='0',inspectNear=false}={}){
+export function renderer(canvas){
  const g=canvas.getContext('webgl2',{alpha:false,antialias:true,stencil:true,preserveDrawingBuffer:false});
  if(!g)throw Error('Trình duyệt không mở được WebGL 2. Vui lòng kiểm tra tăng tốc đồ họa.');
  if(!g.getContextAttributes().stencil)throw Error('Thiết bị không hỗ trợ bộ đệm mặt cắt.');
@@ -124,7 +85,7 @@ export function renderer(canvas,{nearTrial=new URLSearchParams(globalThis.locati
  for(let i=0;i<4;i++){g.vertexAttribPointer(i,3,g.FLOAT,false,STRIDE*4,i*12);g.enableVertexAttribArray(i)}
  const lbo=buffer(vaoLine,g.ARRAY_BUFFER);g.vertexAttribPointer(0,4,g.FLOAT,false,16,0);g.enableVertexAttribArray(0);
  let light,radius=1,indices=0,nlines=0,sun=unit([.72,1,.55]),last=0,wet=null,wetActive=false;
- let galleryPaint=null,galleryActive=false,wetFactory=null;
+ let wetFactory=null;
  let yen=null,yenStone=null;
  let crown=null,crownActive=false;
  function geometry(){g.drawElements(g.TRIANGLES,indices,g.UNSIGNED_INT,0)}
@@ -132,13 +93,12 @@ export function renderer(canvas,{nearTrial=new URLSearchParams(globalThis.locati
    g.bindFramebuffer(g.FRAMEBUFFER,fb);g.viewport(0,0,shadowSize,shadowSize);
    g.clear(g.DEPTH_BUFFER_BIT);g.enable(g.DEPTH_TEST);g.enable(g.POLYGON_OFFSET_FILL);g.polygonOffset(1.2,2.2);
    g.bindVertexArray(vao);depth({vp:light,mode:1,cut:1e5});geometry();
+   if(crownActive)crown.draw({vp:light,mode:1},true);
    g.disable(g.POLYGON_OFFSET_FILL);g.bindFramebuffer(g.FRAMEBUFFER,null);
  }
  function upload(f){
    if(crownActive)crown.dispose();
-   crownActive=false;
-   galleryActive=f.info?.galleryLeafTissue===true;
-   if(galleryActive&&!galleryPaint)galleryPaint=program(src.vertex,hoangGalleryFrag(src.fragment));
+   crownActive=Boolean(f.crown||f.crownMesh);
    indices=f.indices.length;nlines=f.lines.length/4;
    g.bindVertexArray(vaoLine);g.bindBuffer(g.ARRAY_BUFFER,lbo);g.bufferData(g.ARRAY_BUFFER,f.lines,g.STATIC_DRAW);
    g.bindVertexArray(vao);g.bindBuffer(g.ARRAY_BUFFER,vbo);g.bufferData(g.ARRAY_BUFFER,f.data,g.STATIC_DRAW);
@@ -147,11 +107,11 @@ export function renderer(canvas,{nearTrial=new URLSearchParams(globalThis.locati
    radius=Math.max(...sub(f.hi,f.lo))*.5;
    const w=1/(1.37*radius),d=1/(1.79*radius);
    light=mul4([w,0,0,0,0,w,0,0,0,0,-d,0,0,0,0,1],view(center,mul(sun,-1)));
-   initialShadow();
-   if(nearTrial&&galleryActive){
-    if(!crown)crown=crownRenderer(g,program,src.vertex,hoangGalleryFrag(src.fragment),vao);
-    crown.upload(f);crownActive=true;
+   if(crownActive){
+     if(!crown)crown=crownRenderer(g,program,vao);
+     crown.upload(f);
    }
+   initialShadow();
    const err=g.getError();if(err)throw Error('WebGL/upload: '+err);
    if(f.yen){if(!yen)yen=yenVolumeRenderer(g,program);if(!yenStone)yenStone=program(src.vertex,yenSlateFragment(src.fragment));yen.upload(f.yen)}
    else if(yen){yen.dispose();yen=null}
@@ -165,10 +125,8 @@ export function renderer(canvas,{nearTrial=new URLSearchParams(globalThis.locati
    else if(wet){wet.dispose();wet=null}
    last=0;
  }
- function frame({eye,dir,fov,mode,cut,time,wetEye=0,yenOpen=true,diagnosticNear}){
+ function frame({eye,dir,fov,mode,cut,time,wetEye=0,yenOpen=true}){
    const w=canvas.width,h=canvas.height,aspect=w/h;
-   const dpr=Math.min(2,globalThis.devicePixelRatio||1);
-   if(crownActive)crown.advance({eye,dir,fov,mode,time},h,dpr,aspect,inspectNear?diagnosticNear:null);
    const fluid=wetActive&&(mode===0||mode===2);
    const air=Boolean(yen)&&(mode===0||mode===1||mode===2);
    if(yen)yen.advance(time,yenOpen);
@@ -189,9 +147,8 @@ export function renderer(canvas,{nearTrial=new URLSearchParams(globalThis.locati
    }
    const material={vp,light,radius,eye,sun,mode,time,cut,shadows:1,grain:0,wetEye,stream:wetActive?1:0};
    g.enable(g.DEPTH_TEST);
-   if(!(crownActive&&(mode===0||mode===1)&&crown.draw(material,h,dpr,fov))){
-     (yen?yenStone:galleryActive?galleryPaint:paint)(material);geometry();
-   }
+   (yen?yenStone:paint)(material);geometry();
+   if(crownActive)crown.draw(material);
    if(fluid)wet.end({vp,sun,eye,fov,mode,time,wetEye,nearPlane,farPlane});
    else if(air)yen.end({eye,dir,sun,time,fov,mode,nearPlane,farPlane});
    if(mode===4){

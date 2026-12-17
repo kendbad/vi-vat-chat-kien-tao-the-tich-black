@@ -1,5 +1,5 @@
 
-import sys, json, pathlib, os
+import sys, json, pathlib, os, time
 from pathlib import Path
 output=Path(sys.argv[1]).resolve()
 os.environ['LP_NUM_THREADS']='1'
@@ -37,6 +37,28 @@ src=src.replace('    elif k.startswith(\'create\'):', '''    elif k in ('deleteV
         value=U(args[0]);getattr(gl,func+'s')(1,c.byref(value))
     elif k.startswith('create'):''')
 src=src[:src.index("pixels=c.create_string_buffer")]
+# Optional matched replay telemetry. No branch of this benchmark runs in
+# the Site. Measure full command-stream elapsed time after warm-up, not FPS.
+if os.getenv("VMM_COST"):
+    begin=src.index("        from PIL import Image")
+    end=src.index("    elif k=='createShader'",begin) if "    elif k=='createShader'" in src[begin:] else src.index("    elif k in ('createShader'",begin)
+    src=src[:begin]+"""        gl.glFinish()
+        perf.append((args[0],round(1000*(time.perf_counter()-clock),3)))
+        clock=time.perf_counter()
+"""+src[end:]
+    # Do not serialize extra sub-draws in the matched cost test.
+    begin=src.index("        for i in range(0,args[1],24576):")
+    end=src.index("    elif k=='vertexAttribPointer'",begin)
+    src=src[:begin]+"        gl.glDrawElements(args[0],args[1],args[2],P(args[3]))\n"+src[end:]
+    clock=time.perf_counter()
+    perf=[]
 sys.argv=['native.py',str(output),'readback.png']
 exec(src)
+if os.getenv("VMM_COST"):
+    from statistics import median
+    runs=sorted(t for n,t in perf[3:])
+    result=dict(backend='Linux Mesa GLES3 software, single thread, synchronous, no frame capture or I/O of images',viewport=[W,H],excludedWarmup=3,samples=len(runs),
+        medianMs=median(runs),p95Ms=runs[int(len(runs)*.95)-1],maxMs=max(runs),raw=perf)
+    Path(os.environ["VMM_COST"]).write_text(json.dumps(result,indent=2))
+    print({k:v for k,v in result.items() if k!='raw'})
 

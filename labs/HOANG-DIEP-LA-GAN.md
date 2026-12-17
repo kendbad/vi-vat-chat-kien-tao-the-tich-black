@@ -1,3 +1,5 @@
+> Tài liệu lịch sử. Phần cận thay hình đã được thay thế trên nhánh thử; xem [quy tắc lá ổn định](HOANG-DIEP-ON-DINH.md).
+
 # Hoàng Diệp · cận lá liên tục · thử nghiệm trên V16
 
 Nguồn chính xác: `bea12780d505b9fe7e84f99bca935ea822f95378`.

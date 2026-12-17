@@ -1,3 +1,5 @@
+> Tài liệu lịch sử. Phần cận thay hình đã được thay thế trên nhánh thử; xem [quy tắc lá ổn định](HOANG-DIEP-ON-DINH.md).
+
 # Hoàng Diệp: cận lá toàn tán, mẫu Cổ thụ độc lập
 
 Nền công khai được dùng đối chứng: V16, `bea12780d505b9fe7e84f99bca935ea822f95378`. Bản một cành dùng để so nghiệm thu: `171c39bc1144c4ca51be9549a45b883cf67f7297`. Không đưa vào Suối Ngân, Yên Tức, Mạch Xuân hoặc cây tầng thấp.

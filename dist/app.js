@@ -83,9 +83,9 @@ function useResult(f){
   if(f.error){error(f.error);return}
   const t=performance.now();
   gpu.upload(f);f.info.uploadSubmitMs=performance.now()-t;
-  geo={id,lo:f.lo,hi:f.hi,info:f.info,triangles:(f.indices.length+(f.water?.indices.length??0))/3,
-    vertices:f.data.length/12+(f.water?.data.length??0)/7,
-    bytes:f.data.byteLength+f.indices.byteLength+f.lines.byteLength+(f.water?f.water.data.byteLength+f.water.indices.byteLength:0)};
+  geo={id,lo:f.lo,hi:f.hi,info:f.info,triangles:gpu.closeLeafLedger?.submittedTriangles??(f.indices.length+(f.water?.indices.length??0))/3,
+    vertices:f.data.length/12+(f.water?.data.length??0)/7+(gpu.closeLeafLedger?.leafVertices??0),
+    bytes:(gpu.closeLeafLedger?.addedBufferBytes??0)+f.data.byteLength+f.indices.byteLength+f.lines.byteLength+(f.water?f.water.data.byteLength+f.water.indices.byteLength:0)};
   reset();mode();wantFirst=true;
 }
 function choose(i,keepPreset=false){
@@ -140,8 +140,8 @@ function animate(t){
       $('metrics').textContent=[
         'Seed '+seed+' · '+p.resolution.join(' × '),
         p.geometry.triangles.toLocaleString('vi')+' tam giác · '+(geo.bytes/1048576).toFixed(1)+' MiB',
-        ...(p.closeLeaf?['Lá tán '+p.closeLeaf.allLeaves.toLocaleString('vi')+' · '+p.closeLeaf.activeRegions+' vùng đang tinh chỉnh',
-          p.closeLeaf.visibleTopologyTriangles.toLocaleString('vi')+' mặt hiện tại · '+p.closeLeaf.submittedTriangles.toLocaleString('vi')+' gửi GPU']:[]),
+        ...(p.closeLeaf?['Lá tán '+p.closeLeaf.allLeaves.toLocaleString('vi')+' · Hình thái cố định',
+          p.closeLeaf.leafTriangles.toLocaleString('vi')+' tam giác lá · 10/phiến']:[]),
         'Dựng hình đầu: '+first+' ms',
         p.measuredSeconds+' s · '+p.fps+' FPS',
         'P50 / P95 / P99 (ms)',
