@@ -61,7 +61,7 @@ async function fixture(width,height,search,session){
     mockRenderer:()=>({upload(){},frame(args){draws.push(args)},samples:0}),Worker:class {
        postMessage(req){requested.push(req);queueMicrotask(()=>{
          this.onmessage({data:{key:req.key,data:new Float32Array(12),indices:new Uint32Array(3),lines:new Float32Array(0),
-            lo:[-5,-2,-6],hi:[6,4,6],info:{seed:req.seed,stage:req.age}}});
+            lo:[-5,-2,-6],hi:[6,4,6],info:{seed:req.seed,stage:req.age,axisFocus:{R:1,H:1,crown:[-4,5,2]}}}});
        })}
        terminate(){}
     }
@@ -135,7 +135,8 @@ const legacyState={last:8,views:{
   7:{seed:127,stage:.65,preset:2},
   8:{seed:404,stage:.2,preset:3,yenOpen:false}
 }};
-assert.equal(studioSpecimens.length,8);
+assert.equal(studioSpecimens.filter(Boolean).length,9);
+assert.equal(studioSpecimens[8],undefined);
 assert.throws(()=>studioForm(8),RangeError);
 for(const [w,h] of [[320,780],[430,932],[932,430],[1280,800]]){
  for(const oldName of ['yen-tuc','linh-khi']){
@@ -174,3 +175,59 @@ const standardClose=await fixture(430,932,'?goc=canh',storage());
 assert.equal(standardClose.requested.at(-1).id,0);
 assert.equal(standardClose.poses.length,0);
 console.log('Private close-review link selects the same crown and its actual twig pose; ordinary entrance unchanged PASS.');
+
+for(const [width,height] of [[320,700],[430,932],[932,430],[1280,800]]){
+  const f=await fixture(width,height,'',storage()),e=f.e;
+  const main=e('samples').children;
+  assert.equal(main.length,7);
+  assert.equal(e('lifeViews').hidden,true);
+  assert.equal(f.requested.at(-1).id,0);
+  main[2].onclick();await f.flush();
+  assert.equal(f.requested.at(-1).id,2);
+  assert.deepEqual(e('lifeViews').children.map(x=>x.textContent),['Lam Nang','Thụ Mộc Phát Quang']);
+  assert.equal(e('lifeViews').hidden,false);assert.equal(e('lumenViews').hidden,true);
+  e('lifeViews').children[1].onclick();await f.flush();
+  assert.equal(main[2].attrs['aria-pressed'],'true');
+  assert.equal(e('name').textContent,'Thụ Mộc Phát Quang');
+  assert.equal(e('lumenViews').hidden,false);
+  assert.equal(e('waterViews').hidden,true);
+  assert.equal(e('habitatViews').hidden,true);
+  const meshes=f.requested.length,angles=e('lumenAngles').children;
+  assert.equal(angles.length,4);
+  for(let i=0;i<4;i++){
+    angles[i].onclick();
+    assert.equal(angles[i].attrs['aria-pressed'],'true');
+    assert.equal(f.requested.length,meshes);
+  }
+  f.render(5);assert.equal(f.draws.at(-1).lumenOpen,true);
+  const poses=f.poses.length;
+  e('lumenSource').onclick();f.render(10);
+  assert.equal(e('lumenSource').textContent,'Mở mạch');
+  assert.equal(f.poses.length,poses);assert.equal(f.requested.length,meshes);
+  assert.equal(f.draws.at(-1).lumenOpen,false);
+  for(let mode=0;mode<5;mode++){
+    e('mode').value=String(mode);e('mode').onchange();f.render(12+mode);
+    assert.equal(f.draws.at(-1).mode,mode);
+    assert.equal(f.requested.length,meshes);
+  }
+  e('change').onclick();await f.flush();
+  assert.equal(f.requested.at(-1).seed,2746);
+  e('age').value='45';e('age').onchange();await f.flush();
+  assert.equal(f.requested.at(-1).age,.45);
+  e('restore').onclick();await f.flush();f.render(30);
+  assert.equal(f.requested.at(-1).age,1);
+  assert.equal(f.requested.at(-1).seed,2609);
+  assert.equal(f.draws.at(-1).lumenOpen,true);
+  main[6].onclick();await f.flush();
+  assert.equal(e('lifeViews').hidden,true);assert.equal(e('lumenViews').hidden,true);
+  main[2].onclick();await f.flush();
+  assert.equal(f.requested.at(-1).id,9);
+  e('lifeViews').children[0].onclick();await f.flush();
+  assert.equal(f.requested.at(-1).id,2);
+  const direct=await fixture(width,height,'?mau=thu-moc&goc=duoi&nguon=dong',storage());
+  direct.render(50);
+  assert.equal(direct.requested.at(-1).id,9);
+  assert.equal(direct.e('lumenAngles').children[2].attrs['aria-pressed'],'true');
+  assert.equal(direct.draws.at(-1).lumenOpen,false);
+}
+console.log('Sinh cơ → Thụ Mộc entry, four viewpoints, five modes, deep link, original seed and source without rebuild: PASS (browser-free).');

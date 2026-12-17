@@ -19,10 +19,14 @@
 <div id="loading" role="status"><i></i> <span>Đang sinh hình thái…</span></div>
 <div id="error" role="alert" hidden></div>
 <nav id="waterViews" aria-label="Góc khảo sát nước" hidden></nav>
+<nav id="lumenViews" aria-label="Góc nhìn và nguồn linh khí" hidden>
+  <span id="lumenAngles"></span><button type="button" id="lumenSource" aria-pressed="true">Ngắt mạch</button>
+</nav>
 <section id="info"><div id="family"></div><h1 id="name"></h1><div id="hint"></div></section>
 <div class="stick" id="move" hidden><i></i><span>Di chuyển</span></div>
 <div class="stick" id="look" hidden><i></i><span>Hướng nhìn</span></div>
 <footer>
+ <nav id="lifeViews" aria-label="Các mẫu Sinh cơ" hidden></nav>
  <nav id="habitatViews" aria-label="Các cảnh trong Sinh cảnh" hidden></nav>
  <nav id="samples" aria-label="Chọn nhóm mẫu, gồm Sinh cảnh"></nav>
 </footer>

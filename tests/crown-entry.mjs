@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Worker as Thread} from 'node:worker_threads';
 
-async function bootEntry(g,calls,source,session={}){
+export async function bootEntry(g,calls,source,session={}){
  const releaseKey='vmm-terrain-room-habitat';
  const html=readFileSync(new URL('index.html',source),'utf8');
  const main=html.match(/<script src="([^"]+)" type="module"><\/script>/)[1];

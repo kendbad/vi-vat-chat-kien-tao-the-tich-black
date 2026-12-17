@@ -18,7 +18,8 @@ function visit(name){
   for(const [,path] of text.matchAll(/['"](\.\/[^'"]+\.(?:js|css))['"]/g))visit(path)
 }
 visit('index.html');
-assert.equal(files.size,37);
+assert.equal(files.size,41);
+for(const file of ['growth','shell','flow','paint'])assert.ok(files.has('./lumen-'+file+'.js'));
 assert.ok(files.has('./crown-surface.js'),'one static leaf baker is reachable from the app');
 assert.ok(files.has('./crown-continuity.js')&&files.has('./crown-gpu.js'),'whole-crown gate modules are reachable from the user entry');
 assert.ok(app.includes("new Camera(canvas,$('move'),$('look'))")&&app.includes('gpu=renderer(canvas)'),'default UI must activate the crown renderer without a diagnostic flag');

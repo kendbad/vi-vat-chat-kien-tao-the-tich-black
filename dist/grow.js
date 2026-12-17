@@ -11,6 +11,7 @@ self.onmessage=({data:{id,seed,age,key}})=>{
       delete o.crown;
       buffers.push(o.crownMesh.vertices.buffer,o.crownMesh.indices.buffer);
     }
+    if(o.lumen)buffers.push(o.lumen.scatter.buffer,o.lumen.live.buffer);
     if(o.water)buffers.push(o.water.data.buffer,o.water.indices.buffer);
     self.postMessage({...o,key},buffers);
   }catch(e){self.postMessage({error:e.stack??''+e,key})}
