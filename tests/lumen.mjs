@@ -86,7 +86,8 @@ function checkFlow(d){
   console.log('Mở/ngắt mạch từ nghỉ: thời điểm có sáng đầu và cuối theo tick',first,last,'sai số',ledger().residual);
 }
 
-assert.equal(studioSpecimens[2][1],'Lam Nang');
+assert.equal(studioSpecimens[2],null);
+assert.throws(()=>studioForm(2),RangeError);
 assert.equal(studioSpecimens[LUMEN][1],'Thụ Mộc Phát Quang');
 let digest;
 for(const [seed,stage] of [[2609,1],[2746,.63],[2883,.2]]){
@@ -118,7 +119,7 @@ function reviewUpload(tree) {
   }});
   const view=renderer({width:815,height:697,getContext:()=>gl});
   const f={eye:[0,5,21],dir:[0,0,-1],fov:.77,mode:0,time:0,lumenOpen:true,cut:4};
-  const older=studioForm(2,2609,.35);
+  const older=studioForm(1,2609,.35);
   view.upload(older);view.frame(f);
   assert.equal(count('points'),0);
   assert.equal(view.lumenLedger,null);
@@ -141,5 +142,5 @@ function reviewUpload(tree) {
   view.upload(tree);view.frame({...f,time:10});
   assert.ok(view.lumenLedger.moving>0);
   assert.equal(count('points'),mist+1);
-  console.log('Sinh cơ: Lam Nang → Thụ Mộc → 5 modes → Lam Nang → Thụ Mộc; no re-upload of mesh for closing/reopening source. PASS.');
+  console.log('Sinh cơ: Bích Tâm → Thụ Mộc → 5 modes → Bích Tâm → Thụ Mộc; no re-upload of mesh for closing/reopening source. PASS.');
 }

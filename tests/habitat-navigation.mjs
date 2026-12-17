@@ -16,7 +16,7 @@ let app=readFileSync(new URL('app.js',dist),'utf8')
  .replace('gpu=renderer(canvas);','gpu=globalThis.mockRenderer(canvas);');
 const initial=readFileSync(new URL('index.html',dist),'utf8');
 assert.ok(initial.includes('id="habitatViews"'));
-assert.doesNotMatch(initial, /terrainField|terrainSeed|Khe Vòng|Bãi Tích|yenViews|yenControls|yenSource|Yên Tức/);
+assert.doesNotMatch(initial, /terrainField|terrainSeed|Khe Vòng|Bãi Tích|yenViews|yenControls|yenSource|Yên Tức|lifeViews|Lam Nang/);
 const css=readFileSync(new URL('style.css',dist),'utf8');
 assert.match(css,/#habitatViews button\{[^}]+min-height:44px/);
 assert.match(css,/#habitatViews\[hidden\]\{display:none\}/);
@@ -135,7 +135,7 @@ const legacyState={last:8,views:{
   7:{seed:127,stage:.65,preset:2},
   8:{seed:404,stage:.2,preset:3,yenOpen:false}
 }};
-assert.equal(studioSpecimens.filter(Boolean).length,9);
+assert.equal(studioSpecimens.filter(Boolean).length,8);
 assert.equal(studioSpecimens[8],undefined);
 assert.throws(()=>studioForm(8),RangeError);
 for(const [w,h] of [[320,780],[430,932],[932,430],[1280,800]]){
@@ -180,13 +180,11 @@ for(const [width,height] of [[320,700],[430,932],[932,430],[1280,800]]){
   const f=await fixture(width,height,'',storage()),e=f.e;
   const main=e('samples').children;
   assert.equal(main.length,7);
-  assert.equal(e('lifeViews').hidden,true);
+  assert.deepEqual(main.map(b=>+b.dataset.specimen),[0,1,9,3,4,5,6]);
   assert.equal(f.requested.at(-1).id,0);
   main[2].onclick();await f.flush();
-  assert.equal(f.requested.at(-1).id,2);
-  assert.deepEqual(e('lifeViews').children.map(x=>x.textContent),['Lam Nang','Thụ Mộc Phát Quang']);
-  assert.equal(e('lifeViews').hidden,false);assert.equal(e('lumenViews').hidden,true);
-  e('lifeViews').children[1].onclick();await f.flush();
+  assert.equal(f.requested.at(-1).id,9);
+  assert.equal(main[2].attrs['aria-controls'],undefined);
   assert.equal(main[2].attrs['aria-pressed'],'true');
   assert.equal(e('name').textContent,'Thụ Mộc Phát Quang');
   assert.equal(e('lumenViews').hidden,false);
@@ -219,15 +217,22 @@ for(const [width,height] of [[320,700],[430,932],[932,430],[1280,800]]){
   assert.equal(f.requested.at(-1).seed,2609);
   assert.equal(f.draws.at(-1).lumenOpen,true);
   main[6].onclick();await f.flush();
-  assert.equal(e('lifeViews').hidden,true);assert.equal(e('lumenViews').hidden,true);
+  assert.equal(e('lumenViews').hidden,true);
   main[2].onclick();await f.flush();
   assert.equal(f.requested.at(-1).id,9);
-  e('lifeViews').children[0].onclick();await f.flush();
-  assert.equal(f.requested.at(-1).id,2);
   const direct=await fixture(width,height,'?mau=thu-moc&goc=duoi&nguon=dong',storage());
   direct.render(50);
   assert.equal(direct.requested.at(-1).id,9);
   assert.equal(direct.e('lumenAngles').children[2].attrs['aria-pressed'],'true');
   assert.equal(direct.draws.at(-1).lumenOpen,false);
+  for(const alias of ['lam-nang','lamnang','Lam%20Nang','sinh-co','2']){
+    const retired=await fixture(width,height,'?mau='+alias+'&goc=duoi&nguon=dong',storage());
+    retired.render(50);
+    assert.deepEqual(retired.requested.map(a=>a.id),[9],'retired model never enters the Worker');
+    assert.equal(retired.e('name').textContent,'Thụ Mộc Phát Quang');
+    assert.ok(retired.e('loading').hidden&&retired.e('error').hidden);
+    assert.equal(retired.e('lumenAngles').children[0].attrs['aria-pressed'],'true');
+    assert.equal(retired.draws.at(-1).lumenOpen,true);
+  }
 }
 console.log('Sinh cơ → Thụ Mộc entry, four viewpoints, five modes, deep link, original seed and source without rebuild: PASS (browser-free).');

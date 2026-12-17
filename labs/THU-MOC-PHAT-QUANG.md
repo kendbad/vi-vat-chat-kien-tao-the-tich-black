@@ -1,10 +1,10 @@
 # Thụ Mộc Phát Quang · Sinh cơ huyền ảo
 
-**Bản thử hình thái Lab A.** Thêm lựa chọn thứ hai trong Sinh cơ, không thay Lam Nang, không tạo Site mới. Cây có thân nghiêng nặng, hai tay thấp mở lệch, hõm sáng giữa các tầng và các bẹ hổ phách mỏng ở cành tăm. Học cách ánh sáng đi qua từng tầng thân và ló giữa các khe của cây từ ảnh tham chiếu của chủ dự án. Không đưa ảnh, hình gốc hay tài nguyên của trò chơi khác vào sản phẩm.
+**Bản thử hình thái Lab A.** Đây là mẫu trong mục Sinh cơ, không tạo Site mới. Cây có thân nghiêng nặng, hai tay thấp mở lệch, hõm sáng giữa các tầng và các bẹ hổ phách mỏng ở cành tăm. Học cách ánh sáng đi qua từng tầng thân và ló giữa các khe của cây từ ảnh tham chiếu của chủ dự án. Không đưa ảnh, hình gốc hay tài nguyên của trò chơi khác vào sản phẩm.
 
 ## Mở mẫu
 
-- Vào **Sinh cơ → Thụ Mộc Phát Quang**, hoặc thêm `?mau=thu-moc` vào đường dẫn của Form Lab.
+- Vào **Sinh cơ** để mở thẳng Thụ Mộc Phát Quang, hoặc thêm `?mau=thu-moc` vào đường dẫn của Form Lab.
 - Góc chụp: `&goc=toan`, `&goc=re`, `&goc=duoi`, `&goc=canh`. Các nút chỉ thay tư thế quan sát, không thay hình cây. Vẫn dùng được xoay, chụm, phi hành, các chế độ khảo sát, đổi seed và thanh mức phát triển.
 - **Ngắt mạch**: xem ánh rút từ gốc qua các chạc lên đầu cành. **Mở mạch**: gốc sáng trước, ngọn sáng sau. Hoặc `&nguon=dong` để mở thẳng khi cây không nhận dòng. Dùng chế độ tự nhiên để quan sát ánh. So sánh chế độ bỏ vật liệu, mật độ, mặt cắt và mạng cấu trúc để xem hình thể riêng. Mật độ là chỉ số mô quy ước, không phải lượng khí.
 - Mẫu gốc 2609, mức 100%, mạch mở. Thuộc nhóm 2, mã mẫu 9. Không dùng lại mã 8 của cảnh đã bỏ. Phiên cũ còn nhớ 8 trong Sinh cảnh phải tiếp tục về Mạch Xuân, chỉ còn Mạch Xuân và Suối Ngân ở nhóm đó. Không thay nền, hình thái hay điều khiển lá của Hoàng Diệp.

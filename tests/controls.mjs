@@ -34,7 +34,7 @@ assert.ok(files.has('./suoi-ngan-v2-water.js')&&files.has('./suoi-ngan-v2-shader
 assert.ok(files.has('./habitat-state.js'),'missing independent habitat navigation state');
 assert.ok(files.has('./headwater-herbs.js'),'missing rooted Bích Tâm adaptation');
 assert.ok(files.has('./headwater-course.js'),'missing shared rocky shore and current field');
-assert.ok(files.has('./lam-nang.js'),'missing the volume-based Sinh co module');
+assert.ok(files.has('./lam-nang.js'),'missing the shared submerged module for archived upstream tests');
 assert.ok(files.has('./riparian-life.js'),'missing attached habitat module');
 assert.ok(files.has('./riparian.js'),'missing creek bank geometry module');
 assert.ok(files.has('./botany.js'),'missing shared blade geometry module');

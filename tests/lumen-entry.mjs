@@ -31,7 +31,7 @@ const gl=new Proxy({}, {get:(_,k)=>{
   };
 }});
 Object.assign(globalThis,{innerWidth:w,innerHeight:h,devicePixelRatio:1,
-  location:{search:capture?'?mau=thu-moc':''}});
+  location:{search:capture?(process.env.FORM_LAB_LUMEN_URL??'?mau=thu-moc'):''}});
 const {$,jobs,downloads,frame,wait}=await bootEntry(gl,calls,new URL('../dist/',import.meta.url));
 let now=1000;
 const tick=(dt=0,keep=false)=>{
@@ -50,12 +50,11 @@ let old;
 if(!capture){
   tick();old=await report();
   assert.equal(old.closeLeaf.allLeaves,33222);
-  $('samples').children[2].click();await wait();tick();
-  assert.equal((await report()).specimen,'Lam Nang');
-  $('lifeViews').children[1].click();await wait();
+  $('samples').children[2].click();await wait();
+  assert.equal($('samples').children[2].attrs['aria-pressed'],'true');
 }
 assert.equal($('name').textContent,'Thụ Mộc Phát Quang');
-assert.deepEqual($('lifeViews').children.map(b=>b.textContent),['Lam Nang','Thụ Mộc Phát Quang']);
+assert.equal($('samples').children.length,7);
 assert.deepEqual($('habitatViews').children.map(b=>b.textContent),['Mạch Xuân','Suối Ngân']);
 tick();
 assert.equal(jobs.at(-1),LUMEN);
@@ -94,12 +93,12 @@ if(capture){
   assert.equal((await report()).lumen.flow.moving,0);
   switchFor(3);const rising=(await report()).lumen.flow;
   assert.ok(rising.trunk>0);assert.equal(rising.tip,0);
-  assert.deepEqual(jobs,[0,2,LUMEN]);
-  $('lifeViews').children[0].click();await wait();tick(100);
+  assert.deepEqual(jobs,[0,LUMEN]);
+  $('samples').children[1].click();await wait();tick(100);
   assert.ok(!Object.hasOwn(await report(),'lumen'));
   $('samples').children[0].click();await wait();tick(100);
   const restored=await report();assert.deepEqual(restored.closeLeaf,old.closeLeaf);
   assert.equal(restored.specimen,'Hoàng diệp');
-  assert.deepEqual(jobs,[0,2,LUMEN,2,0]);
-  console.log('Real gallery Worker and renderer commands: Hoàng Diệp → Lam Nang → Thụ Mộc → close/reopen → Lam Nang → Hoàng Diệp PASS (no browser).');
+  assert.deepEqual(jobs,[0,LUMEN,1,0]);
+  console.log('Real gallery Worker and renderer commands: Hoàng Diệp → Thụ Mộc → close/reopen → Bích Tâm → Hoàng Diệp PASS (no browser).');
 }

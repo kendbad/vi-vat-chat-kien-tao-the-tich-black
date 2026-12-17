@@ -6,7 +6,8 @@ import {fileURLToPath} from 'node:url';
 // Each full specimen uses a fresh process so TypedArray slabs are reclaimed
 // before creating another similarly large mesh. Same inputs and assertions.
 if(process.argv[2]===undefined){
- for(let i=0;i<specimens.length;i++)execFileSync(process.execPath,[fileURLToPath(import.meta.url),String(i)],{stdio:'inherit'});
+ assert.throws(()=>form(2),RangeError);
+ for(const [id,specimen] of specimens.entries())if(specimen)execFileSync(process.execPath,[fileURLToPath(import.meta.url),String(id)],{stdio:'inherit'});
 }else{
  const id=+process.argv[2];
  const f=form(id),v=f.data.length/12;

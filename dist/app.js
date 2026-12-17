@@ -1,15 +1,14 @@
 import {renderer} from './render.js';
 import {Camera} from './input.js';
 import {closeEntry} from './close-sprig.js';
-import {studioForm as form,studioSpecimens as specimens} from './studio-form.js';
+import {studioForm as form,studioSpecimens as specimens,studioMainSamples} from './studio-form.js';
 import {REVISION} from './revision.js';
 import {wetness,waterView,PRESET_NAMES} from './suoi-ngan-v2-water.js';
 import {LUMEN,lumenView,LUMEN_KEYS,LUMEN_PRESETS} from './lumen-growth.js';
 import {habitatPreferences,isHabitatView} from './habitat-state.js';
 const $=id=>document.getElementById(id),canvas=$('field'),pointer=matchMedia('(pointer:coarse)').matches;
 let gpu,cam,worker,id=0,seed=2609,stage=1,active=0,geo,start=0,tick=0,first=null,measureStart=0,frames=[],wantFirst=false,preset=0;
-let storage,lumenOpen=true,lifeId=2;
-const inLife=i=>i===2||i===LUMEN;
+let storage,lumenOpen=true;
 try{storage=window.sessionStorage}catch{}
 const roomState=habitatPreferences(storage,[]);
 let ordinarySeed=2609;
@@ -40,18 +39,13 @@ function syncUI(){
   $('desc').textContent=specimens[id][3];
   $('ageLabel').textContent=(id===7?'Mức dòng khảo sát':[3,5].includes(id)?'Độ phong hóa':id===4?'Mức kết tinh':'Mức phát triển')+' · '+Math.round(stage*100)+'%';
   $('age').value=stage*100;
-  const inHabitat=isHabitatView(id),life=inLife(id);
-  if(life)lifeId=id;
+  const inHabitat=isHabitatView(id);
   [...$('samples').children].forEach(el=>{
     const sample=+el.dataset.specimen,group=sample===6;
-    el.setAttribute('aria-pressed',group?inHabitat:sample===2?life:sample===id);
-    if(sample===2)el.setAttribute('aria-expanded',life);
+    el.setAttribute('aria-pressed',group?inHabitat:sample===id);
     if(group)el.setAttribute('aria-expanded',inHabitat);
   });
-  $('lifeViews').hidden=!life;
-  document.body.classList.toggle('life-active',life);
   document.body.classList.toggle('lumen-active',id===LUMEN);
-  [...$('lifeViews').children].forEach(el=>el.setAttribute('aria-pressed',+el.dataset.specimen===id));
   $('lumenViews').hidden=id!==LUMEN||geo?.id!==LUMEN;
   [...$('lumenAngles').children].forEach((el,i)=>el.setAttribute('aria-pressed',i===preset));
   $('lumenSource').textContent=lumenOpen?'Ngắt mạch':'Mở mạch';
@@ -163,21 +157,16 @@ function animate(t){
 }
 function init(){
   cam=new Camera(canvas,$('move'),$('look'));resize();gpu=renderer(canvas);
-  specimens.forEach(([label,name],i)=>{
-    if(i>=7)return;
+  studioMainSamples.forEach((i,slot)=>{
+    const [label,name]=specimens[i];
     const el=document.createElement('button');
     el.type='button';el.dataset.specimen=i;
-    el.setAttribute('aria-label',(i===2||i===6)?label:label+' · '+name);
-    if(i===2)el.setAttribute('aria-controls','lifeViews');
+    el.setAttribute('aria-label',i===6?label:label+' · '+name);
     if(i===6)el.setAttribute('aria-controls','habitatViews');
-    el.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="'+marks[i]+'"/></svg><span>' +label+'</span>';
-    el.onclick=()=>{openSample(i===2?lifeId:i===6?(isHabitatView(id)?id:roomState.last()):i);el.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})};
+    el.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="' +marks[slot]+'"/></svg><span>' +label+'</span>';
+    el.onclick=()=>{openSample(i===6?(isHabitatView(id)?id:roomState.last()):i);el.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})};
     $('samples').append(el)
   });
-  for(const i of [2,LUMEN]){
-    const b=document.createElement('button');b.type='button';b.dataset.specimen=i;
-    b.textContent=specimens[i][1];b.onclick=()=>openSample(i);$('lifeViews').append(b);
-  }
   LUMEN_PRESETS.forEach((label,i)=>{
     const b=document.createElement('button');b.type='button';b.textContent=label;
     b.onclick=()=>{if(geo?.id!==LUMEN)return;preset=i;reset();mode();};
@@ -217,12 +206,14 @@ function init(){
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();error('Mất kết nối đồ họa, đang khôi phục…')});
   canvas.addEventListener('webglcontextrestored',()=>{gpu=renderer(canvas);choose(id)});
   const q=new URLSearchParams(location.search);
-  const water=q.get('mau')==='nuoc';
-  if(q.get('mau')==='thu-moc'){
-    preset=Math.max(0,LUMEN_KEYS.indexOf(q.get('goc')));
-    lumenOpen=q.get('nguon')!=='dong';
+  const sample=q.get('mau')?.trim().toLocaleLowerCase('vi');
+  if(['thu-moc','sinh-co','lam-nang','lamnang','lam nang','2'].includes(sample)){
+    if(sample==='thu-moc'){
+      preset=Math.max(0,LUMEN_KEYS.indexOf(q.get('goc')));
+      lumenOpen=q.get('nguon')!=='dong';
+    }
     choose(LUMEN,true);$('samples').children[2].scrollIntoView({inline:'center',block:'nearest'});
-  }else if(water){
+  }else if(sample==='nuoc'){
     restoreRoom(7);
     if(q.has('goc'))preset=Math.max(0,['toan','luot','lan','ghenh'].indexOf(q.get('goc')));
     choose(7,true);$('samples').children[6].scrollIntoView({inline:'center',block:'nearest'});

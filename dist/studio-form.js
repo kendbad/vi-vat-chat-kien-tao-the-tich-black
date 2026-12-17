@@ -10,7 +10,8 @@ export const studioSpecimens=[...specimens.slice(0,7),[
  'Nước','Suối Ngân','Lòng khe sống',
  'Từ các bậc ghềnh qua bãi đá lộ dưới nước cạn, dòng nước mở vào vũng Lam Uyên. Đổi góc để thấy cả đường bờ, mặt nước và đáy.'
 ]];
-// Keep retired identifier 8 unused, even for bookmarks from older rooms.
+// Retired model IDs 2 and 8 are unused, including in legacy URLs.
+export const studioMainSamples=[0,1,LUMEN,3,4,5,6];
 studioSpecimens[LUMEN]=[
  'Sinh cơ','Thụ Mộc Phát Quang','Sinh cơ huyền ảo · Linh khí',
  'Linh khí đi từ rễ, theo thớ gỗ qua từng chạc rồi tới những bẹ hổ phách. Ngắt mạch để thấy ánh sáng rút dần từ gốc lên ngọn.'

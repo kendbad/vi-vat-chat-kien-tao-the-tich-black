@@ -17,6 +17,7 @@ assert.equal(blob(Buffer.from(source('suoi-ngan-v2-gpu.js').toString().replace('
 for(const a of fixtures){
  const [seed,stage]=a.case,f=studioForm(7,seed,stage);
  assert.equal(f.info.originalSuoi,SUOI_NGAN_V2);
+ assert.ok(!f.info.lamNang&&!f.info.headwater,'the live V2 stream must not run archived headwater organisms');
  const actual={case:a.case,data:digest(f.data),indices:digest(f.indices),lines:digest(f.lines),lo:f.lo,hi:f.hi,triangles:f.indices.length/3,
   water:{data:digest(f.water.data),indices:digest(f.water.indices),triangles:f.water.indices.length/3,
          poses:PRESET_NAMES.map((_,i)=>waterView(seed,stage,i)),labels:PRESET_NAMES,hydraulics:f.info.hydraulics,

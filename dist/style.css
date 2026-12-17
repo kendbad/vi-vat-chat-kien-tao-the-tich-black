@@ -78,13 +78,7 @@ body.habitat-active footer{flex-direction:column;align-items:center}
 body.habitat-active #info{transform:translateY(-50px)}
 @media(max-height:560px){#habitatViews button{min-height:36px;padding:4px 10px}body.habitat-active #info{transform:translateY(-41px)}}
 
-/* Secondary choices stay in the Sinh cơ tray; never add an eighth tab. */
-#lifeViews{align-items:center;gap:4px;padding:3px;margin-bottom:5px;border-radius:12px}
-#lifeViews button{min-width:0;min-height:44px;padding:5px 14px;flex-direction:row}
-body.life-active footer{flex-direction:column;align-items:center}
-body.life-active #info{transform:translateY(-54px)}
 body.lumen-active #name{font-size:clamp(1.6rem,6.6vw,3rem)}
-body.life-active .stick{bottom:calc(var(--space) + 181px)}
 #lumenViews{position:fixed;top:calc(max(var(--gap),env(safe-area-inset-top,0px)) + 61px);left:max(var(--gap),env(safe-area-inset-left,0px));z-index:2;align-items:center;padding:3px;border-radius:12px;background:#0d2429dc}
 #lumenAngles{display:flex;flex:1}
 #lumenViews button{min-width:0;min-height:44px;flex:1 1 auto;padding:7px 10px;border-radius:8px;font-size:.83rem;white-space:nowrap}
@@ -93,13 +87,9 @@ body.life-active .stick{bottom:calc(var(--space) + 181px)}
 @media(max-width:470px){
  #lumenViews{width:calc(100vw - 2 * var(--gap))}
  #lumenViews button{padding:4px;font-size:clamp(.69rem,3vw,.81rem);white-space:normal;text-wrap:balance}
- #lifeViews button{padding:4px 10px;font-size:.82rem}
 }
 @media(max-height:560px){
- #lifeViews button{min-height:36px;padding:4px 10px}
  #lumenViews{top:calc(max(var(--gap),env(safe-area-inset-top,0px)) + 54px)}
  #lumenViews button{min-height:36px}
- body.life-active #info{transform:translateY(-43px)}
  body.lumen-active #name{font-size:1.66rem}
- body.life-active .stick{bottom:calc(var(--space) + 118px)}
 }
